@@ -8,8 +8,6 @@ import matplotlib.pyplot as plt
 # no variation in the radial direction
 # plug flow
 
-
-
 initial_conc = 0 # mol m-3
 
 velocity = 2.0 # 
@@ -25,10 +23,6 @@ length_array = np.arange(grid_spacing, length+grid_spacing, grid_spacing)
 initial_conc_dist = np.zeros(shape=length_array.shape)
 
 # ode for the problem - look at solve_ivp documentation
-
-#def ode_system(t, y)
-
-
 
 def ode_system(t, conc,
 rate, # 2
