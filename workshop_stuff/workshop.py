@@ -68,3 +68,4 @@ plt.savefig("example.png")
 
 # for more tutorials - any chemcial reactor design problem - model a pfr (model it at startup - time), cstr, batch, etc, ANY MHMT energy balance, heat balance, mass balace
 
+#testing out the branches
