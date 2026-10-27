@@ -59,11 +59,12 @@ t_eval= np.linspace(time_span[0], time_span[1], 100),
 times_array = solution.t # vector (0, t1, t2, .., 40)
 conc_dists = solution.y # matrix (sapce, time)
 
-
-
 plt.plot(times_array, conc_dists[-1, :])
 plt.xlabel("time (s)")
 plt.ylabel("concentration (mol/m3)")
 plt.title("concentration over time")
 
 plt.savefig("example.png")
+
+# for more tutorials - any chemcial reactor design problem - model a pfr (model it at startup - time), cstr, batch, etc, ANY MHMT energy balance, heat balance, mass balace
+
