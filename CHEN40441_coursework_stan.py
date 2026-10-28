@@ -26,20 +26,20 @@ growth_rate = kietic_data['Growth rate [μm s^{-1}]']
 nucleation_rate = kietic_data['Nucleation rate [s^{-1} kg^{-1}]']
 
 # SHOWING THIS DATA
-# plt.subplot(2,1,1)
-# plt.plot(growth_rate, supersaturation, 'b')
-# plt.ylabel("supersaturation")
-# plt.xlabel("growth rate")
-# plt.title("1) supersaturation vs growth rate")
+plt.subplot(2,1,1)
+plt.plot(supersaturation, growth_rate, 'b')
+plt.xlabel("supersaturation")
+plt.ylabel("growth rate")
+plt.title("1) supersaturation vs growth rate")
 
-# plt.subplot(2,1,2)
-# plt.plot(nucleation_rate, supersaturation, 'r')
-# plt.ylabel("supersaturation")
-# plt.xlabel("nucleation rate")
-# plt.title("2) supersaturation vs nucleation rate")
+plt.subplot(2,1,2)
+plt.plot(supersaturation, nucleation_rate, 'r')
+plt.xlabel("supersaturation")
+plt.ylabel("nucleation rate")
+plt.title("2) supersaturation vs nucleation rate")
 
-# plt.tight_layout()
-# plt.savefig("testofplt.png")
+plt.tight_layout()
+plt.savefig("testofplt.png")
 
 # initial conditions for simulation
 initial_conc = 8 # g kg-1
