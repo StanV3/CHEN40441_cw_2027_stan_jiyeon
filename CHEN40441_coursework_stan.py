@@ -20,6 +20,7 @@ filename = "SoF-Coursework-26-27-KineticData.csv"
 
 kietic_data = pd.read_csv(filename)
 
+
 #getting the data from csv - Optimus kinetics
 supersaturation = kietic_data['Supersaturation [-]']
 growth_rate = kietic_data['Growth rate [μm s^{-1}]']
