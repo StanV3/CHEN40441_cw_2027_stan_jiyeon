@@ -11,9 +11,9 @@
 # gihub: https://github.com/StanV3/CHEN40441_cw_2027_stan_jiyeon       
 # develop a mathematical model to simulate the time-dependent evolution of the solid and liquid pahses in a seeded batch crys porcess for Optimus
 
-import pandas as pd # this was from the 'working with csv files in python' page
+import pandas as pd
 import numpy as np
-import math # for pi
+import math
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
 filename = "SoF-Coursework-26-27-KineticData.csv" 
@@ -64,6 +64,8 @@ simulation_time = 86400 # s
 # growth rate (1)
 # G = k_1(S-1)^k_2
 
+G = ln(k_1) + k_2*ln(S-1)
+
 # nucleation rate (2)
 # J = A*exp(-B/((lnS)^2))
 
@@ -73,6 +75,4 @@ simulation_time = 86400 # s
 a_solubility = 3.37 # g/kg
 b_solubility = 0.0359 # degC^-1
 
-
-#testing!
-print('hello world')
+# build an equation for MoM - compare them
