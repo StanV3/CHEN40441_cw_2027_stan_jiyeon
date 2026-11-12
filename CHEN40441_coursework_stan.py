@@ -83,6 +83,8 @@ simulation_time = 86400 # s
 
 # solubility eqaution (3)
 # c* =  a exp(bT)
-
+# where a:
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
 
 
