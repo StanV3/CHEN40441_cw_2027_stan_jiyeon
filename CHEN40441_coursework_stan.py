@@ -72,3 +72,7 @@ simulation_time = 86400 # s
 # where a:
 a_solubility = 3.37 # g/kg
 b_solubility = 0.0359 # degC^-1
+
+
+#testing!
+print('hello world')
