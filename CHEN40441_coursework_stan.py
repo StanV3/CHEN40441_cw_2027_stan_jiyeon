@@ -113,9 +113,48 @@ def r_sq(y_data, y_fitted):
 
 k1_fitted, k2_fitted = fitted_params_power
 
+print("---------------------------")
+print("model 1 (original) - G = k_1*(S-1)^k_2")
 print("k1 = {k1}, k2 = {k2}".format(k1=fitted_params_power[0], k2=fitted_params_power[1]))
       
 print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted))))
+print("---------------------------")
+
+# refining the fit, since the R^2 value was 0.844 -> piecewise model
+# new model:
+# 
+
+# creating a different equation entirely with an extra parameter, k3 - if allowed?
+# G = k_1*(S-1)^k_2 * exp(-k3/(S-1))
+# ln(G) = ln(k_1) + k_2*ln(S-1)-k_3/(S-1)
+# original model fit when k_3 = 0
+
+def ln_growth_extended_model(supersaturation_values, k1, k2, k3):
+    return (np.log(k1)
+            + k2*np.log(supersaturation_values -1)
+            - k3/(supersaturation_values-1))
+
+# initial guesses: k1 = 21.7 (original value) k2 = 2.7 (original value), k3 = 0.1 (something other than zero)
+fitted_params_extended, covariance_extended = curve_fit(
+    ln_growth_extended_model,
+    growth_fit_supersaturation,
+    ln_growth_rate,
+    p0=[21.7, 2.7, 0.1],
+    bounds=(0, np.inf)
+)
+
+k1_extended, k2_extended, k3_extended = fitted_params_extended
+
+# getting the uncertianty for the model for each parameter using numpy and scipy - getting values from the matrix
+uncertainty_of_extended = np.sqrt(np.diag(covariance_extended))
+
+print("model 2 - G = k_1*(S-1)^k_2 * exp(-k3/(S-1))")
+print("k1 = {k1}, k2 = {k2}, k3 = {k3}".format(k1=fitted_params_extended[0], k2=fitted_params_extended[1], k3=fitted_params_extended[2]))
+
+print("Uncertianty = {un}".format(un=uncertainty_of_extended))
+      
+print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_extended_model(growth_fit_supersaturation, k1_extended, k2_extended, k3_extended))))
+print("---------------------------")
 
 # nucleation rate (2)
 # J = A*exp(-B/((lnS)^2))
