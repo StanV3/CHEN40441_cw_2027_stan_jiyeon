@@ -2,6 +2,7 @@ import copy
 import math
 import os
 from dataclasses import dataclass
+import pandas as pd
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -45,7 +46,7 @@ PARAMS = {
         "atol_c": 1.0e-10,
     },
     "data": {
-        "kinetic_csv": "SoF-Coursework-26-27-KineticData.csv",
+        "kinetic_csv": "/Users/jiyeon/Documents/GitHub/CHEN40441_w_2027_stan_jiyeon/SoF-Coursework-26-27-KineticData.csv",
         "G_fit_space": "linear",
         "G_fit_S_max": 1.6,
     },
@@ -59,8 +60,6 @@ PARAMS = {
         "sensitivity": True,
     },
     "output": {
-        "npz": "reference_results.npz",
-        "npz_sensitivity": "reference_results_sensitivity.npz",
         "fig_dir": ".",
         "dpi": 200,
         "show": False,
@@ -80,41 +79,10 @@ def other_G_model(G_model):
 
 
 # ============================================================ STEP 0: kinetic data
-def find_file(name):
-    if os.path.exists(name):
-        return name
-    try:
-        candidate = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
-    except NameError:
-        return None
-    return candidate if os.path.exists(candidate) else None
-
-
-def resolve_output_dir(name):
-    if os.path.isabs(name):
-        return name
-    bases = []
-    try:
-        bases.append(os.path.dirname(os.path.abspath(__file__)))
-    except NameError:
-        pass
-    bases += [os.getcwd(), os.path.expanduser("~")]
-    for base in bases:
-        if os.access(base, os.W_OK):
-            return os.path.normpath(os.path.join(base, name))
-    raise OSError(f"no writable folder found among {bases}")
-
 
 def load_kinetic_data(path):
-    with open(path, encoding="utf-8-sig") as f:
-        header = [h.strip() for h in f.readline().split(",")]
-    data = np.atleast_2d(np.loadtxt(path, delimiter=",", skiprows=1, encoding="utf-8-sig"))
-
-    def column(keyword):
-        for i, h in enumerate(header):
-            if keyword in h.lower():
-                return i
-        raise ValueError(f"no column containing '{keyword}' in {header}")
+    df = pd.read_csv(path)
+    return {"S": df.iloc[:, 0].values, "G": df.iloc[:, 1].values, "J": df.iloc[:, 2].values}
 
     S = data[:, column("supersat")]
     G = data[:, column("growth")]
@@ -180,15 +148,10 @@ def fit_kinetics(S, G, J, G_fit_space="linear", G_fit_S_max=None):
     # power law G = k1 (S-1)^k2: log-linear init, then (optionally) nonlinear fit in G space
     mG = in_range & (G > 0.0)
     k2_0, lnk1_0 = np.polyfit(np.log(S[mG] - 1.0), np.log(G[mG]), 1)
-    if G_fit_space == "log":
-        k1, k2 = math.exp(lnk1_0), k2_0
-    elif G_fit_space == "linear":
-        pG, _ = curve_fit(lambda s, lnk1, k2: power_law_growth(s, math.exp(lnk1), k2),
-                          S[in_range], G[in_range], p0=[lnk1_0, k2_0], maxfev=20000)
-        k1, k2 = math.exp(pG[0]), pG[1]
-    else:
-        raise ValueError(f"unknown G_fit_space {G_fit_space!r}")
-
+    pG, _ = curve_fit(lambda s, lnk1, k2: power_law_growth(s, math.exp(lnk1), k2),
+                      S[in_range], G[in_range], p0=[lnk1_0, k2_0], maxfev=20000)
+    k1, k2 = math.exp(pG[0]), pG[1]
+    
     # birth-and-spread: ln G - (2/3) ln(S-1) - (1/6) ln(ln S) = ln kg - C_bs / ln S  (linear LS, all S)
     mB = sel & (G > 0.0)
     lnS = np.log(S[mB])
@@ -867,26 +830,18 @@ def run_verification(base=None):
 
 
 # ============================================================ main workflow
-def save_results(path, res, pp, params):
-    p_kin = params["kinetics"]
-    np.savez(path, t=res.t, L=res.L, n=res.n, c=res.c, c_star=res.c_star, S=res.S,
-             G=res.G, J=res.J, mu=pp["mu"][:4], N_nucleated=res.N_nucleated,
-             mean_L=pp["mean_L"], std_L=pp["std_L"], L43=pp["L43"], m=pp["m"], yield_=pp["yield"],
-             G_model=p_kin["G_model"],
-             kinetics=np.array([p_kin[k] for k in ("k1", "k2", "kg", "C_bs", "A", "B")]))
-
 
 def main(params=None):
     if params is None:
         params = get_params()
     out = params["output"]
     an = params["analysis"]
-    out_dir = resolve_output_dir(out["fig_dir"])
+    out_dir = out["fig_dir"]
     os.makedirs(out_dir, exist_ok=True)
     print(f"output folder: {out_dir}\n")
 
     print("=== STEP 0: kinetic data ===")
-    csv = find_file(params["data"]["kinetic_csv"])
+    csv = params["data"]["kinetic_csv"]    
     fit = None
     kin_args = None
     if csv is None:
@@ -939,8 +894,7 @@ def main(params=None):
     plot_solid(os.path.join(out_dir, "fig_c_solid.png"), out["dpi"], out["show"], *solid_args)
     plot_report_figure(os.path.join(out_dir, "fig_report.png"), max(out["dpi"], 300), out["show"],
                        kin_args, (res, pp, None, None, None, mom), solid_args)
-    save_results(os.path.join(out_dir, out["npz"]), res, pp, params)
-    saved = [out["npz"], "fig_a_kinetics.png", "fig_b_liquid.png", "fig_c_solid.png", "fig_report.png"]
+    saved = ("fig_a_kinetics.png", "fig_b_liquid.png", "fig_c_solid.png", "fig_report.png")
     if kin_args is None:
         saved.remove("fig_a_kinetics.png")
 
@@ -948,8 +902,6 @@ def main(params=None):
         print(f"\n=== Sensitivity: main ({G_MODEL_LABELS[main_model]}) vs {G_MODEL_LABELS[alt_model]} G ===")
         print_comparison(sm, sm_alt)
         print(f"sensitivity mass balance: max |solute lost - crystal gain| = {sm_alt['mass_balance_err_max']:.2e} g")
-        save_results(os.path.join(out_dir, out["npz_sensitivity"]), res_alt, pp_alt, p_alt)
-        saved.append(out["npz_sensitivity"])
     print(f"\nsaved in {out_dir}: {', '.join(saved)}")
 
     print("\n=== Verification ===")
