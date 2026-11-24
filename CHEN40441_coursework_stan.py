@@ -213,6 +213,7 @@ def get_supersaturation(concentration, temperature):
 ##################################################
 
 # population balance equation - bin sizes
+# finite differences
 
 
 # initial conditions for simulation
@@ -235,6 +236,10 @@ simulation_time = 86400 # s
 
 
 # method of moments - verify the PBE
+# notes from drop in:
+# 3rd moment * density * shape factor - scale up for the normal distribution? mass of that deistribution
+# divide by 1 gram
+# 9.7 g/?
 
 # plotting the concentration, supersaturation, size distribution over time
 
