@@ -11,6 +11,21 @@
 # gihub: https://github.com/StanV3/CHEN40441_cw_2027_stan_jiyeon       
 # develop a mathematical model to simulate the time-dependent evolution of the solid and liquid pahses in a seeded batch crys porcess for Optimus
 
+# growth rate is independant of the size
+
+# how to solve the population balance - differential equations - taking the initial variables
+# partial - ordinary
+# solving for the system
+# method of moments - yes - because in the marking scheme (4th points) - compare it with the method of moments - the only way we know if that is correct
+# 
+# nucleation and groth rate - useful to the model
+# 
+# snesitivity analysis? optimisation? - keep in mind that there are only 2 pages and 1 Figure allowed (7 in and 4 in)- judged in what way we show the document - how that fits into the sorty
+# more marks for understanding that what we have done - nice and insightfull discussion
+# when reading the papers - see what people do with the figures
+    # comparison of different temperatures and gorths etc
+
+
 import pandas as pd # this was from the 'working with csv files in python' page
 import numpy as np
 import math # for pi
@@ -68,6 +83,8 @@ simulation_time = 86400 # s
 
 # solubility eqaution (3)
 # c* =  a exp(bT)
-
+# where a:
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
 
 
