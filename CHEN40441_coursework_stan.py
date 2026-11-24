@@ -79,8 +79,7 @@ nucleation_fit_rate = np.array(nucleation_fit_rate)
 # logs for fitting the data
 ln_S_minus_1 = np.log(growth_fit_supersaturation -1)
 ln_growth_rate = np.log(growth_fit_rate)
-inverse_lnS_sq = 1/np.log(nucleation_fit_supersaturation) ** 2
-ln_nucleation_rate = np.log(nucleation_fit_rate)
+
 
 #checking that the size of the fitted parameters add up:
 #print(len(nucleation_fit_supersaturation), len(nucleation_fit_rate))
@@ -158,6 +157,37 @@ print("---------------------------")
 
 # nucleation rate (2)
 # J = A*exp(-B/((lnS)^2))
+# model: ln(J) = ln(A) - B*(1/(ln(S)^2))
+
+inverse_lnS_sq = 1/np.log(nucleation_fit_supersaturation) ** 2
+ln_nucleation_rate = np.log(nucleation_fit_rate)
+
+def ln_nucleation(supersaturatiion_values, A, B):
+    return np.log(A)- B/(np.log(supersaturatiion_values)**2)
+
+# 1 will be the initial 
+
+# values for A and B
+nuc_line_slope, nuc_line_intercept = np.polyfit(inverse_lnS_sq, ln_nucleation_rate, 1)
+
+fitted_params_nuc, covariance_nuc = curve_fit(
+    ln_nucleation,
+    nucleation_fit_supersaturation,
+    ln_nucleation_rate,
+    p0=[np.exp(nuc_line_intercept), -nuc_line_slope],
+    bounds=(0, np.inf)
+)
+
+A_fitted, B_fitted = fitted_params_nuc
+uncertainty_nuc = np.sqrt(np.diag(covariance_nuc))
+
+print("A = {a}, B = {b}".format(a = fitted_params_nuc[0], b= fitted_params_nuc[1]))
+print("Uncertainty = {un}".format(un = uncertainty_nuc))
+
+R_sq_nuc = r_sq(ln_nucleation_rate, ln_nucleation(nucleation_fit_supersaturation, A_fitted, B_fitted))
+
+print("R^2 = {rsqnuc}".format(rsqnuc = R_sq_nuc))
+print("---------------------------")
 
 ##################################################
 # SHOWING THIS DATA
