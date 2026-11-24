@@ -214,6 +214,9 @@ def get_supersaturation(concentration, temperature):
 
 # population balance equation - bin sizes
 # finite differences
+# totals - at the start, mom
+# compare continuously
+# now, totals - at the end, comapre with mom
 
 
 # initial conditions for simulation
