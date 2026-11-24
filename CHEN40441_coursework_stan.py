@@ -27,30 +27,6 @@ kietic_data = pd.read_csv(filename)
 supersaturation = kietic_data['Supersaturation [-]']
 growth_rate = kietic_data['Growth rate [μm s^{-1}]']
 nucleation_rate = kietic_data['Nucleation rate [s^{-1} kg^{-1}]']
-
-# initial conditions for simulation
-initial_conc = 8 # g kg-1
-initial_temp = 15 # deg c
-
-# seed parameters (normal dist)
-average_length = 100 # micro meters
-standard_devation_of_length = 10 # micro meters
-seed_mass = 1 #g
-
-#particle params
-crystal_density = 1.11e-12 #g micrometers -3
-shape_factor = math.pi/4 # - for cylinder
-
-# num parameters (spatial discretization)
-max_length = 500 # micro meters
-bin_length = 1 # micro meters
-simulation_time = 86400 # s
-##################################################
-# solubility eqaution (3)
-# c* =  a exp(bT)
-# where a:
-a_solubility = 3.37 # g/kg
-b_solubility = 0.0359 # degC^-1
 ##################################################
 
 #need a mask to normalise the data so that log fits work
@@ -119,11 +95,8 @@ print("k1 = {k1}, k2 = {k2}".format(k1=fitted_params_power[0], k2=fitted_params_
 print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted))))
 print("---------------------------")
 
-# refining the fit, since the R^2 value was 0.844 -> piecewise model
-# new model:
-# 
-
-# creating a different equation entirely with an extra parameter, k3 - if allowed?
+# refining the fit, since the R^2 value was 0.844 ->
+# creating a different equation entirely with an extra parameter, k3 - if okay - check!!!
 # G = k_1*(S-1)^k_2 * exp(-k3/(S-1))
 # ln(G) = ln(k_1) + k_2*ln(S-1)-k_3/(S-1)
 # original model fit when k_3 = 0
@@ -188,6 +161,70 @@ R_sq_nuc = r_sq(ln_nucleation_rate, ln_nucleation(nucleation_fit_supersaturation
 
 print("R^2 = {rsqnuc}".format(rsqnuc = R_sq_nuc))
 print("---------------------------")
+##################################################
+# okay phew, now that we have the parameters:
+# nucleation:
+# A_fitted = 140000012.23960868 (1.4e8)
+# B_fitted = 9.999999951117086 (10)
+##################################################
+# orignal model: R^2 = 0.8445032271662474
+# k1_fitted = 21.72857448711995
+# k2_fitted = 2.745915759365508
+##################################################
+# extended model: R^2 = 0.9999992519214921
+# k1_extended = 46.73621605326343
+# k2_extended = 0.8107186693704015
+# k3_extended = 0.5730548616288923
+##################################################
+# now we need to plot this
+
+
+
+##################################################
+# solubility eqaution (3)
+# c* =  a exp(bT)
+# where a:
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
+##################################################
+
+# population balance equation - bin sizes
+
+
+# initial conditions for simulation
+initial_conc = 8 # g kg-1
+initial_temp = 15 # deg c
+
+# seed parameters (normal dist)
+average_length = 100 # micro meters
+standard_devation_of_length = 10 # micro meters
+seed_mass = 1 #g
+
+#particle params
+crystal_density = 1.11e-12 #g micrometers -3
+shape_factor = math.pi/4 # - for cylinder
+
+# num parameters (spatial discretization)
+max_length = 500 # micro meters
+bin_length = 1 # micro meters
+simulation_time = 86400 # s
+
+
+# method of moments - verify the PBE
+
+# plotting the concentration, supersaturation, size distribution over time
+
+# solid phase evolution
+
+# parametric study - concentration, temperature and seeds?
+# recoding:
+# final mean size
+# yield
+# batch time
+# productivity [crystal mass/unit time] or/and [crystal size/unit volume]
+# optimise to reduce nucleation
+# finidng the operating window
+
 
 ##################################################
 # SHOWING THIS DATA
