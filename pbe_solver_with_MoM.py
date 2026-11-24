@@ -444,6 +444,7 @@ def simulate(params, kinetics=None, mass_balance=True, t_eval=None):
 
 
 # ============================================================ STEP 3b: method of moments (comparison / check)
+# how is this done - we need to elaborate/work out by ourselves
 def simulate_mom(params, t_eval, kinetics=None, k_max=4):
     # closed MoM: exact for size-independent G with nuclei born at L0 = 0 (no domain limit, no CSD shape)
     op, part, seed = params["operating"], params["particle"], params["seed"]
