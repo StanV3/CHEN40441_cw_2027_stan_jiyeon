@@ -3,6 +3,7 @@ import math
 import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
+from scipy.optimize import curve_fit
 import matplotlib.pyplot as plt
 
 # folder of this .py file, so the csv is found and the figure is saved here
@@ -36,18 +37,114 @@ batch_time = 3600           # s, time used for productivity (crystal mass gained
 
 ##################################################
 # kinetic data and fitted parameters
-# TODO: replace this section with Stan's fitting code
 kinetic_data = pd.read_csv(os.path.join(folder, filename), encoding="utf-8-sig")
 supersaturation = kinetic_data['Supersaturation [-]'].values
 growth_rate = kinetic_data['Growth rate [μm s^{-1}]'].values
 nucleation_rate = kinetic_data['Nucleation rate [s^{-1} kg^{-1}]'].values
+#need a mask to normalise the data so that log fits work
+# growth:
+growth_fit_supersaturation = []
+growth_fit_rate = []
+for i in range(len(supersaturation)):
+    if supersaturation[i] > 1 and growth_rate[i]>0:
+        growth_fit_supersaturation.append(supersaturation[i])
+        growth_fit_rate.append(growth_rate[i])
 
-k1_fitted = 37.1976         # micro m/s
-k2_fitted = 2.17421
-A_fitted = 1.4e8            # 1/(kg s)
-B_fitted = 10.0
-kg_fitted = 63.9511         # micro m/s, birth-and-spread
-C_bs_fitted = 0.570789      # birth-and-spread
+#nucleation
+nucleation_fit_supersaturation = []
+nucleation_fit_rate = []
+for i in range(len(supersaturation)):
+    if supersaturation[i] >1 and nucleation_rate[i]>0:
+        nucleation_fit_supersaturation.append(supersaturation[i])
+        nucleation_fit_rate.append(nucleation_rate[i])
+
+#turn into numpy arrays:
+growth_fit_supersaturation = np.array(growth_fit_supersaturation)
+growth_fit_rate = np.array(growth_fit_rate)
+nucleation_fit_supersaturation = np.array(nucleation_fit_supersaturation)
+nucleation_fit_rate = np.array(nucleation_fit_rate)
+
+# logs for fitting the data
+ln_S_minus_1 = np.log(growth_fit_supersaturation -1)
+ln_growth_rate = np.log(growth_fit_rate)
+
+##################################################
+# function for the growth power
+# equations:
+# growth rate (1)
+# G = k_1(S-1)^k_2
+# turns into: ln(G) = ln(k_1) + k_2*ln(S-1)
+
+def ln_growth_power_law(supersaturation_values,k1,k2):
+    return np.log(k1)+k2*np.log(supersaturation_values - 1)
+
+# straight line fit starting guess for the fit
+line_slope, line_intercept = np.polyfit(ln_S_minus_1, ln_growth_rate, 1)
+
+fitted_params_power, covariance_power = curve_fit(
+    ln_growth_power_law,
+    growth_fit_supersaturation,
+    ln_growth_rate,
+    p0=[np.exp(line_intercept), line_slope],
+    bounds=(0, np.inf)
+)
+
+#R^2
+def r_sq(y_data, y_fitted):
+        return 1 - np.sum((y_data - y_fitted)**2)/np.sum((y_data - np.mean(y_data))**2)
+
+k1_fitted, k2_fitted = fitted_params_power
+
+print("---------------------------")
+print("model 1 (original) - G = k_1*(S-1)^k_2")
+print("k1 = {k1}, k2 = {k2}".format(k1=fitted_params_power[0], k2=fitted_params_power[1]))
+      
+print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted))))
+print("---------------------------")
+
+# birth-and-spread: ln G - (2/3) ln(S-1) - (1/6) ln(ln S) = ln kg - C/ln S  -> straight line against -1/ln S
+lnS_growth = np.log(growth_fit_supersaturation)
+y_bs = np.log(growth_fit_rate) - (2/3) * np.log(growth_fit_supersaturation - 1) - (1/6) * np.log(lnS_growth)
+C_bs_fitted, ln_kg = np.polyfit(-1 / lnS_growth, y_bs, 1)
+kg_fitted = np.exp(ln_kg)
+ln_growth_bs = ln_kg + (2/3) * np.log(growth_fit_supersaturation - 1) + (1/6) * np.log(lnS_growth) - C_bs_fitted / lnS_growth
+print("birth-and-spread - G = kg*(S-1)^(2/3)*(lnS)^(1/6)*exp(-C/lnS)")
+print("kg = {kg}, C = {C}".format(kg=kg_fitted, C=C_bs_fitted))
+print("R^2 = {R}".format(R=r_sq(ln_growth_rate, ln_growth_bs)))
+print("---------------------------")
+
+# J = A*exp(-B/((lnS)^2))
+# model: ln(J) = ln(A) - B*(1/(ln(S)^2))
+
+inverse_lnS_sq = 1/np.log(nucleation_fit_supersaturation) ** 2
+ln_nucleation_rate = np.log(nucleation_fit_rate)
+
+def ln_nucleation(supersaturatiion_values, A, B):
+    return np.log(A)- B/(np.log(supersaturatiion_values)**2)
+
+# 1 will be the initial 
+
+# values for A and B
+nuc_line_slope, nuc_line_intercept = np.polyfit(inverse_lnS_sq, ln_nucleation_rate, 1)
+
+fitted_params_nuc, covariance_nuc = curve_fit(
+    ln_nucleation,
+    nucleation_fit_supersaturation,
+    ln_nucleation_rate,
+    p0=[np.exp(nuc_line_intercept), -nuc_line_slope],
+    bounds=(0, np.inf)
+)
+
+A_fitted, B_fitted = fitted_params_nuc
+uncertainty_nuc = np.sqrt(np.diag(covariance_nuc))
+
+print("A = {a}, B = {b}".format(a = fitted_params_nuc[0], b= fitted_params_nuc[1]))
+print("Uncertainty = {un}".format(un = uncertainty_nuc))
+
+R_sq_nuc = r_sq(ln_nucleation_rate, ln_nucleation(nucleation_fit_supersaturation, A_fitted, B_fitted))
+
+print("R^2 = {rsqnuc}".format(rsqnuc = R_sq_nuc))
+print("---------------------------")
 
 ##################################################
 # kinetic equations
