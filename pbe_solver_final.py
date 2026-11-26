@@ -345,7 +345,7 @@ print("---------------------------")
 # parametric study: which cooling temperature and initial concentration give the highest productivity?
 # productivity = crystal mass gained in the first hour (batch_time), per hour
 # constraint for easy downstream processing: almost no new nuclei (fines)
-temperatures = np.arange(0, 31, 5)          # deg C, cooling temperature
+temperatures = np.arange(0, 31, 1)          # deg C, cooling temperature
 concentrations = np.arange(6, 21, 1)        # g/kg, up to 20 g/kg = solubility at about 50 C (assumed dissolution temperature)
 max_nuclei_fraction = 0.001                 # nuclei born must be < 0.1 % of the number of seeds
 study_model = "power_law"                   # change to "birth_and_spread" to repeat the study with the other growth equation
@@ -426,7 +426,7 @@ ax_L.semilogx(output_times[1:], L10_bs[1:], ":", lw=2, color="tab:purple", label
 ax_L.set_ylabel("Mean length L10 [µm]", color="tab:purple")
 ax.legend(loc="center left")
 ax_L.legend(loc="center right")
-ax.set_title("(b) Liquid phase")
+ax.set_title("(b) Liquid and solid phase over time")
 
 # (c) solid phase: CSD at different yields
 ax = axs[1, 0]
@@ -439,20 +439,27 @@ ax.set_xlim(0, largest_crystal + 20)
 ax.set_xlabel("Crystal size L [µm]")
 ax.set_ylabel("n [#/(µm kg solvent)]")
 ax.legend(loc="upper left")
-ax.set_title("(c) Solid phase")
+ax.set_title("(c) Solid phase: CSD")
 
-# (d) parametric study: productivity against c0, one line per temperature
-# x = not allowed (too many nuclei)
+# (d) parametric study: productivity against c0, lines every 5 C plus the optimum temperature
 ax = axs[1, 1]
 for j in range(len(temperatures)):
-    colour = plt.cm.coolwarm(j / (len(temperatures) - 1))
-    ax.plot(concentrations, productivity_map[:, j], "-", color=colour, label="T = {T} C".format(T=temperatures[j]))
+    if temperatures[j] % 5 != 0 and temperatures[j] != best_temp:
+        continue                                # only draw every 5 C and the optimum
+    colour = plt.cm.viridis(0.85 * j / (len(temperatures) - 1))
+    transparency = 0.6                          # other temperatures slightly faded
+    label = "T = {T} C".format(T=temperatures[j])
+    if temperatures[j] == best_temp:
+        colour = "tab:red"
+        transparency = 1
+        label = label + " (optimum)"
+    ax.plot(concentrations, productivity_map[:, j], "-", color=colour, alpha=transparency, label=label)
     too_many_nuclei = nuclei_map[:, j] >= max_nuclei_fraction
-    ax.plot(concentrations[too_many_nuclei], productivity_map[too_many_nuclei, j], "x", color=colour)
-ax.plot([], [], "x", color="gray", label="not allowed (nuclei > {f:.1%} of seeds)".format(f=max_nuclei_fraction))
+    ax.plot(concentrations[too_many_nuclei], productivity_map[too_many_nuclei, j], "x", color=colour, alpha=transparency)
+ax.plot([], [], "x", color="gray", label="nuclei > {f:.1%} of seeds".format(f=max_nuclei_fraction))
 ax.set_xlabel("Initial concentration c0 [g/kg]")
 ax.set_ylabel("Productivity [g/(h kg solvent)]")
-ax.set_ylim(0, 1.6 * np.nanmax(productivity_map))     # space above the lines for the legend
+ax.set_ylim(0, 17)
 ax.legend(loc="upper left", ncol=2)
 ax.set_title("(d) Parametric study")
 
