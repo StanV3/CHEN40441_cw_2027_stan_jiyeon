@@ -9,7 +9,7 @@
 #   \___/| .__/ \__|_|_| |_| |_|\__,_|___/
 #        |_|             
 # gihub: https://github.com/StanV3/CHEN40441_cw_2027_stan_jiyeon       
-# develop a mathematical model to simulate the time-dependent evolution of the solid and liquid pahses in a seeded batch crys porcess for Optimus
+# develop a mathematical model to simulate the time-dependent evolution of the solid and liquid pahses in a seeded batch crys porcess for Optimus 
 # build an equation for MoM - compare them
 
 import pandas as pd
@@ -56,10 +56,6 @@ nucleation_fit_rate = np.array(nucleation_fit_rate)
 ln_S_minus_1 = np.log(growth_fit_supersaturation -1)
 ln_growth_rate = np.log(growth_fit_rate)
 
-
-#checking that the size of the fitted parameters add up:
-#print(len(nucleation_fit_supersaturation), len(nucleation_fit_rate))
-
 ##################################################
 # function for the growth power
 # equations:
@@ -82,7 +78,6 @@ fitted_params_power, covariance_power = curve_fit(
 )
 
 #R^2
-
 def r_sq(y_data, y_fitted):
     return 1 - np.sum((y_data - y_fitted)**2)/np.sum((y_data - np.mean(y_data))**2)
 
@@ -161,6 +156,36 @@ R_sq_nuc = r_sq(ln_nucleation_rate, ln_nucleation(nucleation_fit_supersaturation
 
 print("R^2 = {rsqnuc}".format(rsqnuc = R_sq_nuc))
 print("---------------------------")
+
+# building these equations:
+# G(rowth) = k_1*(S-1)^k_2 * exp(-k3/(S-1))
+
+def growth(supersaturation_value):
+    if supersaturation_value <= 1:
+        return 0.0
+    return (k1_extended*(supersaturation_value-1)**k2_extended * np.exp(-k3_extended/(supersaturation_value-1)))
+
+
+
+# J(nucleation) = A*exp(-B/((lnS)^2))
+def nucleation(supersaturation_value):
+    return 1
+
+
+
+# c* (solubility) =  a exp(bT)
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
+def get_solubility(temperature):
+    return a_solubility + np.exp(b_solubility *temperature)
+
+# supersaturation equation - concentration/solubility
+def get_supersaturation(concentration, temperature):
+    return concentration/get_solubility(temperature)
+
+
+
+
 ##################################################
 # okay phew, now that we have the parameters:
 # nucleation:
@@ -176,16 +201,14 @@ print("---------------------------")
 # k2_extended = 0.8107186693704015
 # k3_extended = 0.5730548616288923
 ##################################################
+
+
+##################################################
 # now we need to plot this
 
 
 
-##################################################
-# solubility eqaution (3)
-# c* =  a exp(bT)
-# where a:
-a_solubility = 3.37 # g/kg
-b_solubility = 0.0359 # degC^-1
+
 ##################################################
 
 # population balance equation - bin sizes
@@ -225,6 +248,24 @@ simulation_time = 86400 # s
 # optimise to reduce nucleation
 # finidng the operating window
 
+
+##################################################
+# SHOWING THIS DATA
+# plt.subplot(2,1,1)
+# plt.plot(supersaturation, growth_rate, 'b')
+# plt.xlabel("supersaturation")
+# plt.ylabel("growth rate")
+# plt.title("1) supersaturation vs growth rate")
+
+# plt.subplot(2,1,2)
+# plt.plot(supersaturation, nucleation_rate, 'r')
+# plt.xlabel("supersaturation")
+# plt.ylabel("nucleation rate")
+# plt.title("2) supersaturation vs nucleation rate")
+
+# plt.tight_layout()
+# plt.savefig("testofplt.png")
+##################################################
 
 ##################################################
 # SHOWING THIS DATA
