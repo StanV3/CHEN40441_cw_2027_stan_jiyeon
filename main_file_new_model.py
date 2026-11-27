@@ -111,15 +111,37 @@ print("k1 = {k1}, k2 = {k2}".format(k1=fitted_params_power[0], k2=fitted_params_
 print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted))))
 print("---------------------------")
 
-# birth-and-spread: ln G - (2/3) ln(S-1) - (1/6) ln(ln S) = ln kg - C/ln S  -> straight line against -1/ln S
-lnS_growth = np.log(growth_fit_supersaturation)
-y_bs = np.log(growth_fit_rate) - (2/3) * np.log(growth_fit_supersaturation - 1) - (1/6) * np.log(lnS_growth)
-C_bs_fitted, ln_kg = np.polyfit(-1 / lnS_growth, y_bs, 1)
-kg_fitted = np.exp(ln_kg)
-ln_growth_bs = ln_kg + (2/3) * np.log(growth_fit_supersaturation - 1) + (1/6) * np.log(lnS_growth) - C_bs_fitted / lnS_growth
-print("birth-and-spread - G = kg*(S-1)^(2/3)*(lnS)^(1/6)*exp(-C/lnS)")
-print("kg = {kg}, C = {C}".format(kg=kg_fitted, C=C_bs_fitted))
-print("R^2 = {R}".format(R=r_sq(ln_growth_rate, ln_growth_bs)))
+# refining the fit, since the R^2 value was 0.844 ->
+# creating a different equation entirely with an extra parameter, k3 - if okay - check!!!
+# G = k_1*(S-1)^k_2 * exp(-k3/(S-1))
+# ln(G) = ln(k_1) + k_2*ln(S-1)-k_3/(S-1)
+# original model fit when k_3 = 0
+
+def ln_growth_extended_model(supersaturation_values, k1, k2, k3):
+    return (np.log(k1)
+            + k2*np.log(supersaturation_values -1)
+            - k3/(supersaturation_values-1))
+
+# initial guesses: k1 = 21.7 (original value) k2 = 2.7 (original value), k3 = 0.1 (something other than zero)
+fitted_params_extended, covariance_extended = curve_fit(
+    ln_growth_extended_model,
+    growth_fit_supersaturation,
+    ln_growth_rate,
+    p0=[21.7, 2.7, 0.1],
+    bounds=(0, np.inf)
+)
+
+k1_extended, k2_extended, k3_extended = fitted_params_extended
+
+# getting the uncertianty for the model for each parameter using numpy and scipy - getting values from the matrix
+uncertainty_of_extended = np.sqrt(np.diag(covariance_extended))
+
+print("model 2 - G = k_1*(S-1)^k_2 * exp(-k3/(S-1))")
+print("k1 = {k1}, k2 = {k2}, k3 = {k3}".format(k1=fitted_params_extended[0], k2=fitted_params_extended[1], k3=fitted_params_extended[2]))
+
+print("Uncertianty = {un}".format(un=uncertainty_of_extended))
+      
+print("R^2 = {R}".format(R = r_sq(ln_growth_rate,ln_growth_extended_model(growth_fit_supersaturation, k1_extended, k2_extended, k3_extended))))
 print("---------------------------")
 
 # J = A*exp(-B/((lnS)^2))
@@ -159,15 +181,14 @@ print("---------------------------")
 # kinetic equations
 
 # growth rate, two equations:
-# "power_law" (1):     G = k1 (S-1)^k2
-# "birth_and_spread":  G = kg (S-1)^(2/3) (ln S)^(1/6) exp(-C/ln S)
-def growth(supersaturation_value, model="power_law"):
+# "power_law" (1):  G = k1 (S-1)^k2
+# "extended":       G = k1 (S-1)^k2 exp(-k3/(S-1))     (3 k model, used for the PBE, MoM and parametric study)
+def growth(supersaturation_value, model="extended"):
     if supersaturation_value <= 1:
         return 0.0
     if model == "power_law":
         return k1_fitted * (supersaturation_value - 1) ** k2_fitted
-    lnS = np.log(supersaturation_value)
-    return kg_fitted * (supersaturation_value - 1) ** (2 / 3) * lnS ** (1 / 6) * np.exp(-C_bs_fitted / lnS)
+    return k1_extended * (supersaturation_value - 1) ** k2_extended * np.exp(-k3_extended / (supersaturation_value - 1))
 
 # nucleation rate (2): J = A exp(-B/(ln S)^2)
 def nucleation(supersaturation_value):
@@ -230,7 +251,7 @@ def pbe_equations(time, y, temperature, model):
     dc_dt = -crystal_density * shape_factor * np.sum(L ** 3 * dn_dt * bin_length)
     return np.append(dn_dt, dc_dt)
 
-def run_pbe(concentration_0, temperature, model="power_law"):
+def run_pbe(concentration_0, temperature, model="extended"):
     y0 = np.append(seed_distribution, concentration_0)
     tolerance = np.append(np.full(number_of_bins, 1e-8 * seed_distribution.max()), 1e-10)
     solution = solve_ivp(pbe_equations, (0, simulation_time), y0, method="LSODA", t_eval=output_times,
@@ -250,16 +271,16 @@ def get_moments(n):
 # method of moments (MoM) - valid because G does not depend on L and nuclei are born at L = 0
 # dmu0/dt = J,  dmuj/dt = j G mu(j-1),  dc/dt = -rho kv dmu3/dt
 
-def mom_equations(time, y, temperature):
+def mom_equations(time, y, temperature, model):
     mu = y[:5]
     concentration = y[5]
     S = get_supersaturation(concentration, temperature)
-    G = growth(S)
+    G = growth(S, model)
     dmu_dt = [nucleation(S), 1 * G * mu[0], 2 * G * mu[1], 3 * G * mu[2], 4 * G * mu[3]]
     dc_dt = -crystal_density * shape_factor * dmu_dt[3]
     return dmu_dt + [dc_dt]
 
-def run_mom(concentration_0, temperature):
+def run_mom(concentration_0, temperature, model="extended"):
     # moments of one normal distribution (mean m, standard deviation s)
     m = average_length
     s = standard_deviation_of_length
@@ -267,7 +288,7 @@ def run_mom(concentration_0, temperature):
     number_of_seeds = seed_mass / (crystal_density * shape_factor * moments_of_normal[3])
     y0 = [number_of_seeds * x for x in moments_of_normal] + [concentration_0]
     solution = solve_ivp(mom_equations, (0, simulation_time), y0, method="LSODA", t_eval=output_times,
-                         rtol=1e-10, atol=1e-12, args=(temperature,))
+                         rtol=1e-10, atol=1e-12, args=(temperature, model))
     return solution.y[:5], solution.y[5]
 
 # mean sizes from the moments: L10 = mu1/mu0, L43 = mu4/mu3, std from mu2
@@ -283,14 +304,14 @@ def time_to_yield(yield_values, target):
         return "not reached"
     return "{t:.3g} s".format(t=np.interp(target, yield_values, output_times))
 
-def compare_pbe_mom(concentration_0, temperature):
-    n, conc = run_pbe(concentration_0, temperature)
-    mu_mom, conc_mom = run_mom(concentration_0, temperature)
+def compare_pbe_mom(concentration_0, temperature, model="extended"):
+    n, conc = run_pbe(concentration_0, temperature, model)
+    mu_mom, conc_mom = run_mom(concentration_0, temperature, model)
     mu_pbe = get_moments(n)
     pbe = [conc, mu_pbe[0], mu_pbe[3]] + list(get_mean_sizes(mu_pbe))
     mom = [conc_mom, mu_mom[0], mu_mom[3]] + list(get_mean_sizes(mu_mom))
     names = ["c", "mu0", "mu3", "L10", "L43", "std"]
-    print("PBE vs MoM, c0 = {c0} g/kg (max relative difference):".format(c0=concentration_0))
+    print("PBE vs MoM ({m} model), c0 = {c0} g/kg (max relative difference):".format(m=model, c0=concentration_0))
     for i in range(len(names)):
         print("   {name} = {err:.2e}".format(name=names[i], err=np.max(np.abs(pbe[i] - mom[i]) / np.abs(mom[i]))))
     print("   nuclei born = {nb:.3g} per kg".format(nb=mu_pbe[0][-1] - mu_pbe[0][0]))
@@ -313,7 +334,7 @@ largest_crystal = L[n_ref[-1] > 1e-6 * n_ref.max()].max()
 
 print("---------------------------")
 print("reference: c0 = {c0} g/kg, T = {T} C, c* = {cs:.4f} g/kg".format(c0=initial_conc, T=initial_temp, cs=solubility_ref))
-print("G(S0) = {G:.4g} um/s, J(S0) = {J:.3e} #/(kg s)".format(G=growth(S_ref[0]), J=nucleation(S_ref[0])))
+print("G(S0) = {G:.4g} um/s (3 k) vs {G2:.4g} um/s (2 k), J(S0) = {J:.3e} #/(kg s)".format(G=growth(S_ref[0]), G2=growth(S_ref[0], "power_law"), J=nucleation(S_ref[0])))
 print("nucleation becomes significant (J = 1) at S = {S:.3f}".format(S=S_onset))
 print("-- liquid phase --")
 print("S: {a:.4f} -> {b:.4f}".format(a=S_ref[0], b=S_ref[-1]))
@@ -335,19 +356,19 @@ compare_pbe_mom(initial_conc, initial_temp)
 compare_pbe_mom(16, initial_temp)      # high c0 -> nucleation happens -> checks the J term
 print("---------------------------")
 
-# sensitivity: same conditions, birth-and-spread growth equation instead of the power law
-n_bs, conc_bs = run_pbe(initial_conc, initial_temp, "birth_and_spread")
-L10_bs = get_mean_sizes(get_moments(n_bs))[0]
-crystal_mass_bs = crystal_density * shape_factor * get_moments(n_bs)[3]
-yield_bs = (initial_conc - conc_bs) / (initial_conc - solubility_ref)
-mass_gain_batch_bs = np.interp(batch_time, output_times, crystal_mass_bs) - crystal_mass_bs[0]
-print("sensitivity: power law vs birth-and-spread")
-print("G(S0): {a:.4g} vs {b:.4g} um/s".format(a=growth(S_ref[0]), b=growth(S_ref[0], "birth_and_spread")))
+# comparison: same conditions, original 2 k power law instead of the 3 k model
+n_2k, conc_2k = run_pbe(initial_conc, initial_temp, "power_law")
+L10_2k = get_mean_sizes(get_moments(n_2k))[0]
+crystal_mass_2k = crystal_density * shape_factor * get_moments(n_2k)[3]
+yield_2k = (initial_conc - conc_2k) / (initial_conc - solubility_ref)
+mass_gain_batch_2k = np.interp(batch_time, output_times, crystal_mass_2k) - crystal_mass_2k[0]
+print("comparison: 3 k model (used for the PBE and MoM) vs 2 k power law")
+print("G(S0): {a:.4g} vs {b:.4g} um/s".format(a=growth(S_ref[0]), b=growth(S_ref[0], "power_law")))
 for target in [0.5, 0.8, 0.9]:
-    print("time to {p:.0%} yield: {a} vs {b}".format(p=target, a=time_to_yield(yield_ref, target), b=time_to_yield(yield_bs, target)))
-print("yield at 24 h: {a:.4f} vs {b:.4f}".format(a=yield_ref[-1], b=yield_bs[-1]))
-print("L10 at 24 h: {a:.2f} vs {b:.2f} um".format(a=L10_ref[-1], b=L10_bs[-1]))
-print("productivity: {a:.4g} vs {b:.4g} g/h".format(a=mass_gain_batch / (batch_time / 3600), b=mass_gain_batch_bs / (batch_time / 3600)))
+    print("time to {p:.0%} yield: {a} vs {b}".format(p=target, a=time_to_yield(yield_ref, target), b=time_to_yield(yield_2k, target)))
+print("yield at 24 h: {a:.4f} vs {b:.4f}".format(a=yield_ref[-1], b=yield_2k[-1]))
+print("L10 at 24 h: {a:.2f} vs {b:.2f} um".format(a=L10_ref[-1], b=L10_2k[-1]))
+print("productivity: {a:.4g} vs {b:.4g} g/h".format(a=mass_gain_batch / (batch_time / 3600), b=mass_gain_batch_2k / (batch_time / 3600)))
 print("---------------------------")
 
 ##################################################
@@ -357,7 +378,7 @@ print("---------------------------")
 temperatures = np.arange(0, 31, 1)          # deg C, cooling temperature
 concentrations = np.arange(6, 21, 1)        # g/kg, up to 20 g/kg = solubility at about 50 C (assumed dissolution temperature)
 max_nuclei_fraction = 0.001                 # nuclei born must be < 0.1 % of the number of seeds
-study_model = "power_law"                   # change to "birth_and_spread" to repeat the study with the other growth equation
+study_model = "extended"                    # 3 k model; change to "power_law" to repeat the study with the 2 k equation
 number_of_seeds = mu_ref[0][0]
 
 productivity_map = np.full((len(concentrations), len(temperatures)), np.nan)
@@ -403,8 +424,8 @@ fig, axs = plt.subplots(2, 2, figsize=(7, 5))
 ax = axs[0, 0]
 S_plot = np.linspace(1.0001, supersaturation.max(), 600)
 ax.semilogy(supersaturation[growth_rate > 0], growth_rate[growth_rate > 0], "o", color="black", label="G data")
-ax.semilogy(S_plot, [growth(s) for s in S_plot], "-", color="tab:blue", label="G fit (eq. 1)")
-ax.semilogy(S_plot, [growth(s, "birth_and_spread") for s in S_plot], "--", color="tab:green", label="G birth-and-spread")
+ax.semilogy(S_plot, [growth(s, "power_law") for s in S_plot], "--", color="tab:green", label="G fit, (eq. 1)")
+ax.semilogy(S_plot, [growth(s) for s in S_plot], "-", color="tab:blue", label="G fit, (eq. 2)")
 ax.axvline(S_ref[0], ls=":", color="gray", label="reference S0 = {s:.2f}".format(s=S_ref[0]))
 ax.axvline(S_onset, ls="-.", color="tab:red", label="J = 1 at S = {s:.2f}".format(s=S_onset))
 ax.set_ylim(growth_rate[growth_rate > 0].min() / 10, growth_rate.max() * 10)
@@ -412,7 +433,7 @@ ax.set_xlabel("Supersaturation S [-]")
 ax.set_ylabel("Growth rate G [µm/s]")
 ax_J = ax.twinx()
 ax_J.semilogy(supersaturation[nucleation_rate > 0], nucleation_rate[nucleation_rate > 0], "s", mfc="none", color="tab:orange", label="J data")
-ax_J.semilogy(S_plot, [nucleation(s) for s in S_plot], "-", color="tab:orange", label="J fit (eq. 2)")
+ax_J.semilogy(S_plot, [nucleation(s) for s in S_plot], "-", color="tab:orange", label="J fit (eq. 3)")
 ax_J.set_ylim(nucleation_rate[nucleation_rate > 0].min() / 10, nucleation_rate.max() * 10)
 ax_J.set_ylabel("Nucleation rate J [#/(kg s)]", color="tab:orange")
 ax.legend(loc="lower right")
@@ -421,25 +442,25 @@ ax.set_title("(a) Kinetics")
 
 # (b) liquid phase: concentration and mean size over time, MoM as markers
 ax = axs[0, 1]
-ax.semilogx(output_times[1:], conc_ref[1:], "-", color="tab:red", label="c (PBE)")
+ax.semilogx(output_times[1:], conc_ref[1:], "-", color="tab:red", label="c (PBE, 3 k)")
 ax.semilogx(output_times[1:], np.full(len(output_times) - 1, solubility_ref), "--", color="gray", label="c* (solubility limit)")
 markers = np.unique(np.searchsorted(output_times, np.logspace(-1, np.log10(simulation_time), 18)))
-ax.semilogx(output_times[markers], conc_mom_ref[markers], "o", mfc="none", color="tab:red", label="c (MoM)")
-ax.semilogx(output_times[1:], conc_bs[1:], ":", lw=2, color="tab:red", label="c (birth-and-spread)")
+ax.semilogx(output_times[markers], conc_mom_ref[markers], "o", mfc="none", color="tab:red", label="c (MoM, 3 k)")
+ax.semilogx(output_times[1:], conc_2k[1:], ":", lw=2, color="tab:red", label="c (PBE, 2 k)")
 ax.set_xlabel("Time [s]")
 ax.set_ylabel("Concentration [g/kg solvent]", color="tab:red")
 ax_L = ax.twinx()
-ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:blue", label="L10 (PBE)")
-ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:blue", label="L10 (MoM)")
-ax_L.semilogx(output_times[1:], L10_bs[1:], ":", lw=2, color="tab:blue", label="L10 (birth-and-spread)")
+ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:blue", label="L10 (PBE, 3 k)")
+ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:blue", label="L10 (MoM, 3 k)")
+ax_L.semilogx(output_times[1:], L10_2k[1:], ":", lw=2, color="tab:blue", label="L10 (PBE, 2 k)")
 ax_L.set_ylabel("Mean length L10 [µm]", color="tab:blue")
 ax.legend(loc="center left")
 ax_L.legend(loc="center right")
-ax.set_title("(b) Liquid and Solid Phases Over Time with MoM Comparison")
+ax.set_title("(b) Liquid and Solid Phases Over Time: MoM and 2 k vs 3 k")
 
 # (c) solid phase: CSD at different yields
 ax = axs[1, 0]
-snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.95], yield_ref, output_times)) + [simulation_time]
+snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.85], yield_ref, output_times)) + [simulation_time]
 n_snap = len(snapshot_times)
 for k in range(n_snap):
     i = np.argmin(np.abs(output_times - snapshot_times[k]))
