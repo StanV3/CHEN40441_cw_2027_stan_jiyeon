@@ -412,18 +412,18 @@ ax.set_title("(a) Kinetics")
 
 # (b) liquid phase: concentration and mean size over time, MoM as markers
 ax = axs[0, 1]
-ax.semilogx(output_times[1:], conc_ref[1:], "-", color="tab:blue", label="c (PBE)")
+ax.semilogx(output_times[1:], conc_ref[1:], "-", color="tab:red", label="c (PBE)")
 ax.semilogx(output_times[1:], np.full(len(output_times) - 1, solubility_ref), "--", color="gray", label="c* (solubility limit)")
 markers = np.unique(np.searchsorted(output_times, np.logspace(-1, np.log10(simulation_time), 18)))
-ax.semilogx(output_times[markers], conc_mom_ref[markers], "o", mfc="none", color="tab:blue", label="c (MoM)")
-ax.semilogx(output_times[1:], conc_bs[1:], ":", lw=2, color="tab:blue", label="c (birth-and-spread)")
+ax.semilogx(output_times[markers], conc_mom_ref[markers], "o", mfc="none", color="tab:red", label="c (MoM)")
+ax.semilogx(output_times[1:], conc_bs[1:], ":", lw=2, color="tab:red", label="c (birth-and-spread)")
 ax.set_xlabel("Time [s]")
-ax.set_ylabel("Concentration [g/kg solvent]", color="tab:blue")
+ax.set_ylabel("Concentration [g/kg solvent]", color="tab:red")
 ax_L = ax.twinx()
-ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:purple", label="L10 (PBE)")
-ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:purple", label="L10 (MoM)")
-ax_L.semilogx(output_times[1:], L10_bs[1:], ":", lw=2, color="tab:purple", label="L10 (birth-and-spread)")
-ax_L.set_ylabel("Mean length L10 [µm]", color="tab:purple")
+ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:blue", label="L10 (PBE)")
+ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:blue", label="L10 (MoM)")
+ax_L.semilogx(output_times[1:], L10_bs[1:], ":", lw=2, color="tab:blue", label="L10 (birth-and-spread)")
+ax_L.set_ylabel("Mean length L10 [µm]", color="tab:blue")
 ax.legend(loc="center left")
 ax_L.legend(loc="center right")
 ax.set_title("(b) Liquid and Solid Phases Over Time with MoM Comparison")
@@ -431,7 +431,6 @@ ax.set_title("(b) Liquid and Solid Phases Over Time with MoM Comparison")
 # (c) solid phase: CSD at different yields
 ax = axs[1, 0]
 snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.95], yield_ref, output_times)) + [simulation_time]
-
 n_snap = len(snapshot_times)
 for k in range(n_snap):
     i = np.argmin(np.abs(output_times - snapshot_times[k]))
@@ -443,14 +442,12 @@ for k in range(n_snap):
             t_label = "{:.3g} hours".format(t / 3600)
     else:
         t_label = "{:.3g} s".format(t)
-    ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (n_snap - 1)),
+    ax.plot(L, n_ref[i], color=plt.cm.coolwarm(k / (n_snap - 1)),
             label="t = {t} (yield {y:.0%})".format(t=t_label, y=yield_ref[i]))
-
 # for k in range(len(snapshot_times)):
 #     i = np.argmin(np.abs(output_times - snapshot_times[k]))
 #     ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (len(snapshot_times) - 1)),
 #             label="t = {t:.3g} s (yield {y:.0%})".format(t=output_times[i], y=yield_ref[i]))
-    
 ax.set_xlim(0, largest_crystal + 20)
 ax.set_xlabel("Crystal size L [µm]")
 ax.set_ylabel("n [#/(µm kg solvent)]")
