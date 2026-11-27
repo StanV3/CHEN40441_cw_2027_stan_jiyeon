@@ -267,4 +267,22 @@ simulation_time = 86400 # s
 # plt.savefig("testofplt.png")
 ##################################################
 
+##################################################
+# SHOWING THIS DATA
+# plt.subplot(2,1,1)
+# plt.plot(supersaturation, growth_rate, 'b')
+# plt.xlabel("supersaturation")
+# plt.ylabel("growth rate")
+# plt.title("1) supersaturation vs growth rate")
+
+# plt.subplot(2,1,2)
+# plt.plot(supersaturation, nucleation_rate, 'r')
+# plt.xlabel("supersaturation")
+# plt.ylabel("nucleation rate")
+# plt.title("2) supersaturation vs nucleation rate")
+
+# plt.tight_layout()
+# plt.savefig("testofplt.png")
+##################################################
+
 
