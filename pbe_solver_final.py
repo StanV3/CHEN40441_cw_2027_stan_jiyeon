@@ -413,7 +413,7 @@ ax.set_title("(a) Kinetics")
 # (b) liquid phase: concentration and mean size over time, MoM as markers
 ax = axs[0, 1]
 ax.semilogx(output_times[1:], conc_ref[1:], "-", color="tab:blue", label="c (PBE)")
-ax.semilogx(output_times[1:], np.full(len(output_times) - 1, solubility_ref), "--", color="gray", label="c*")
+ax.semilogx(output_times[1:], np.full(len(output_times) - 1, solubility_ref), "--", color="gray", label="c* (solubility limit)")
 markers = np.unique(np.searchsorted(output_times, np.logspace(-1, np.log10(simulation_time), 18)))
 ax.semilogx(output_times[markers], conc_mom_ref[markers], "o", mfc="none", color="tab:blue", label="c (MoM)")
 ax.semilogx(output_times[1:], conc_bs[1:], ":", lw=2, color="tab:blue", label="c (birth-and-spread)")
@@ -426,20 +426,36 @@ ax_L.semilogx(output_times[1:], L10_bs[1:], ":", lw=2, color="tab:purple", label
 ax_L.set_ylabel("Mean length L10 [µm]", color="tab:purple")
 ax.legend(loc="center left")
 ax_L.legend(loc="center right")
-ax.set_title("(b) Liquid and solid phase over time")
+ax.set_title("(b) Liquid and Solid Phases Over Time with MoM Comparison")
 
 # (c) solid phase: CSD at different yields
 ax = axs[1, 0]
 snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.95], yield_ref, output_times)) + [simulation_time]
-for k in range(len(snapshot_times)):
+
+n_snap = len(snapshot_times)
+for k in range(n_snap):
     i = np.argmin(np.abs(output_times - snapshot_times[k]))
-    ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (len(snapshot_times) - 1)),
-            label="t = {t:.3g} s (yield {y:.0%})".format(t=output_times[i], y=yield_ref[i]))
+    t = output_times[i]
+    if k >= n_snap - 2:  # final two snapshots: minutes and hours
+        if t < 3600:
+            t_label = "{:.3g} minutes".format(t / 60)
+        else:
+            t_label = "{:.3g} hours".format(t / 3600)
+    else:
+        t_label = "{:.3g} s".format(t)
+    ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (n_snap - 1)),
+            label="t = {t} (yield {y:.0%})".format(t=t_label, y=yield_ref[i]))
+
+# for k in range(len(snapshot_times)):
+#     i = np.argmin(np.abs(output_times - snapshot_times[k]))
+#     ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (len(snapshot_times) - 1)),
+#             label="t = {t:.3g} s (yield {y:.0%})".format(t=output_times[i], y=yield_ref[i]))
+    
 ax.set_xlim(0, largest_crystal + 20)
 ax.set_xlabel("Crystal size L [µm]")
 ax.set_ylabel("n [#/(µm kg solvent)]")
 ax.legend(loc="upper left")
-ax.set_title("(c) Solid phase: CSD")
+ax.set_title("(c) Solid Phase Crystal Size Distribution")
 
 # (d) parametric study: productivity against c0, lines every 5 C plus the optimum temperature
 ax = axs[1, 1]
@@ -461,7 +477,7 @@ ax.set_xlabel("Initial concentration c0 [g/kg]")
 ax.set_ylabel("Productivity [g/(h kg solvent)]")
 ax.set_ylim(0, 17)
 ax.legend(loc="upper left", ncol=2)
-ax.set_title("(d) Parametric study")
+ax.set_title("(d) Parametric Study: Temperature and Initial Concentration")
 
 fig.tight_layout()
 fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300)
