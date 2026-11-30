@@ -1,7 +1,5 @@
 # CHEN40441_cw_2027_stan_jiyeon
-Science of Formulation coursework 2027
-- work on seporate branches
-- work on seporate files
+Science of Formulation coursework 2027 brief:
 
 Blueprint for Survival: Modeling a Fungicide to Battle the Global Blight
 In the year 2067, humanity’s survival hangs by a thread due to a devastating global blight. To combat this crisis,
