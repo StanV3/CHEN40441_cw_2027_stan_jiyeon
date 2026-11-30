@@ -1,8 +1,20 @@
 # CHEN40441_cw_2027_stan_jiyeon
 Science of Formulation coursework 2027
-
+               _   _                     
+    ___  _ __ | |_(_)_ __ ___  _   _ ___ 
+   / _ \| '_ \| __| | '_ ` _ \| | | / __|
+  | (_) | |_) | |_| | | | | | | |_| \__ \
+   \___/| .__/ \__|_|_| |_| |_|\__,_|___/
+        |_|             
 CRediT:
-
-Jiyeon Chang: Conceptualization, Methodology - Nucleation and Growth Rate fitting in Python, Fitting MoM to the new, Software - Git repository, Python coding for FDM, MOM, Figure and parametric study, Formal analysis - Selected the ranges for FDM, MoM and the parametric study, Data Curation - Parametric study, Writing - Original Draft - Sections 2.2, 2.3, 3.2, 3.3, 3.4, Writing - Review & Editing - proofread the final document, Visualization - curated the figure including 4 sub-plots in Python, Supervision - made sure that the coding and report writing was done before the deadline, with ample time for proofreading, Project administration.
-
-Stan Valev: Conceptualization, Methodology - Nucleation and growth rate fitting, Fitting MoM to the newly proposed growth model, Software - Git repository, Python coding for nucleation and growth rate fitting, Mom for growth model, LATEX document creation, Formal analysis - checking piecewise (not mentioned in the doc) and exponential model for growth, comparing the output, Writing - Original Draft - Sections 1.1, 1.2, 2.1, 2.4, 3.1, 4.1, 4.2, Writing - Review & Editing - Edited the document in LATEX, edited it to fit into 2 pages, Visualization - refined the final figure to include the newly proposed growth model and the MoM fitting, Supervision - made sure that the coding and report writing was done before the deadline, with ample time for proofreading, Project administration.
+Jiyeon Chang:
+Conceptualization, Methodology (kinetic fitting, PBE and MoM formulation), Software (PBE finite-volume
+and MoM solvers, parametric study, figure), Validation (PBE against MoM), Formal analysis (simulation ranges),
+Investigation (parametric study), Visualization, Writing – original draft (Sections 2.2, 2.3, 3.2 to 3.4), Writing –
+review & editing, Project administration.
+Stanislav Valev:
+Conceptualization, Methodology (kinetic fitting, exponential growth model, MoM for the new model), Software
+(kinetic fitting, MoM for new growth model, LATEX document creation and finalisation), Validation (MoM for the
+new growth model), Formal analysis (comparison of growth models), Visualization (final figure editing), Writing
+– original draft (Sections 1.1, 1.2, 2.1, 2.4, 3.1, 4.1, 4.2), Writing – review & editing (LATEX document writing,
+editing to the page limit), Project administration.
