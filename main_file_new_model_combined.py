@@ -450,10 +450,10 @@ ax.semilogx(output_times[1:], conc_2k[1:], ":", lw=2, color="tab:red", label="c 
 ax.set_xlabel("Time [s]")
 ax.set_ylabel("Concentration [g/kg solvent]", color="tab:red")
 ax_L = ax.twinx()
-ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:blue", label="L10 (PBE, 3 k)")
-ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:blue", label="L10 (MoM, 3 k)")
-ax_L.semilogx(output_times[1:], L10_2k[1:], ":", lw=2, color="tab:blue", label="L10 (PBE, 2 k)")
-ax_L.set_ylabel("Mean length L10 [µm]", color="tab:blue")
+ax_L.semilogx(output_times[1:], L10_ref[1:], "-", color="tab:blue", label="$L_{1,0}$ (PBE, 3 k)")
+ax_L.semilogx(output_times[markers], L10_mom_ref[markers], "s", mfc="none", color="tab:blue", label="$L_{1,0}$ (MoM, 3 k)")
+ax_L.semilogx(output_times[1:], L10_2k[1:], ":", lw=2, color="tab:blue", label="$L_{1,0}$ (PBE, 2 k)")
+ax_L.set_ylabel("Mean length $L_{1,0}$ [µm]", color="tab:blue")
 ax.legend(loc="center left")
 ax_L.legend(loc="center right")
 ax.set_title("(b) Liquid and Solid Phases Over Time: MoM and 2 k vs 3 k")
@@ -508,9 +508,9 @@ ax.set_title("(d) Parametric Study: Temperature and Initial Concentration")
 
 # equations for MoM
 
-eq = (r"$\frac{\mathrm{d}m_0(t)}{\mathrm{d}t} = J \qquad "
-      r"\frac{\mathrm{d}m_j(t)}{\mathrm{d}t} = j\,G\,m_{j-1}(t),\ \forall j \geq 1 \qquad "
-      r"\frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}m_3(t)}{\mathrm{d}t}$")
+eq = (r"$\frac{\mathrm{d}\mu_0(t)}{\mathrm{d}t} = J \qquad "
+      r"\frac{\mathrm{d}\mu_j(t)}{\mathrm{d}t} = j\,G\,\mu_{j-1}(t),\ \forall j \geq 1 \qquad "
+      r"\frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}\mu_3(t)}{\mathrm{d}t}$")
 
 fig.tight_layout(pad=0.3)
 fig.subplots_adjust(hspace=0.5)
