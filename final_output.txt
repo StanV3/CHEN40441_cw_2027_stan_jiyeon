@@ -1,0 +1,67 @@
+---------------------------
+model 1 (original) - G = k_1*(S-1)^k_2
+k1 = 21.72857448711995, k2 = 2.745915759365508
+R^2 = 0.8445032271662474
+---------------------------
+model 2 - G = k_1*(S-1)^k_2 * exp(-k3/(S-1))
+k1 = 46.73621605326343, k2 = 0.8107186693704015, k3 = 0.5730548616288923
+Uncertianty = [0.0219576  0.00081698 0.00020664]
+R^2 = 0.9999992519214921
+---------------------------
+A = 140000012.23960868, B = 9.999999951117086
+Uncertainty = [1.29893113e+02 2.99156319e-07]
+R^2 = 0.9999999999999722
+---------------------------
+---------------------------
+reference: c0 = 8 g/kg, T = 15 C, c* = 5.7743 g/kg
+G(S0) = 4.879 um/s (3 k) vs 1.585 um/s (2 k), J(S0) = 1.943e-33 #/(kg s)
+nucleation becomes significant (J = 1) at S = 2.075
+-- liquid phase --
+S: 1.3855 -> 1.0416
+c: 8.0000 -> 6.0143 g/kg
+yield at 24 h: 0.8922
+time to 50% yield: 14.8 s
+time to 80% yield: 379 s
+time to 90% yield: not reached
+time to 95% yield: not reached
+-- solid phase --
+L10: 100.00 -> 144.73 um
+L43: 102.94 -> 146.79 um
+CSD std: 10.00 -> 10.01 um
+crystal mass: 1.0000 -> 2.9857 g
+productivity: 1.901 g/h (mass gained in the first 1 h)
+-- checks --
+mass balance error: 1.13e-14 g
+largest crystal: 196 um (must stay below L_max = 500 um)
+---------------------------
+PBE vs MoM (extended model), c0 = 8 g/kg (max relative difference):
+   c = 3.02e-06
+   mu0 = 1.67e-15
+   mu3 = 1.02e-05
+   L10 = 1.06e-05
+   L43 = 4.74e-06
+   std = 1.23e-03
+   nuclei born = -1.4e-09 per kg
+PBE vs MoM (extended model), c0 = 16 g/kg (max relative difference):
+   c = 3.90e-05
+   mu0 = 1.02e-07
+   mu3 = 5.86e-05
+   L10 = 3.00e-05
+   L43 = 1.40e-05
+   std = 2.26e-03
+   nuclei born = 3.37e+03 per kg
+---------------------------
+comparison: 3 k model (used for the PBE and MoM) vs 2 k power law
+G(S0): 4.879 vs 1.585 um/s
+time to 50% yield: 14.8 s vs 45.5 s
+time to 80% yield: 379 s vs 238 s
+time to 90% yield: not reached vs 758 s
+yield at 24 h: 0.8922 vs 0.9937
+L10 at 24 h: 144.73 vs 148.33 um
+productivity: 1.901 vs 2.137 g/h
+---------------------------
+parametric study (extended): T = 0...30 C, c0 = 6...20 g/kg, 432 simulations
+optimum (nuclei < 0.1% of seeds): T = 23 C, c0 = 20 g/kg
+   S0 = 2.599, productivity = 11.9 g/h
+   yield after 1 h = 96.7%, L43 = 237.7 um, nuclei = 0.09% of seeds
+---------------------------
