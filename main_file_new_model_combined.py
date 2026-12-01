@@ -418,7 +418,7 @@ print("---------------------------")
 ##################################################
 # figure: one figure, 4 subplots, 7 x 5 inches (brief)
 plt.rcParams.update({"font.size": 6.5, "legend.fontsize": 5, "lines.linewidth": 1.0, "lines.markersize": 2.5})
-fig, axs = plt.subplots(2, 2, figsize=(7, 5))
+fig, axs = plt.subplots(2, 2, figsize=(7, 5.6))
 
 # (a) kinetics: data and fitted equations
 ax = axs[0, 0]
@@ -506,6 +506,20 @@ ax.set_ylim(0, 17)
 ax.legend(loc="upper left", ncol=2)
 ax.set_title("(d) Parametric Study: Temperature and Initial Concentration")
 
-fig.tight_layout()
-fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300)
-print("figure saved in " + folder)
+# equations for MoM
+
+eq = (r"$\frac{\mathrm{d}m_0(t)}{\mathrm{d}t} = J \qquad "
+      r"\frac{\mathrm{d}m_j(t)}{\mathrm{d}t} = j\,G\,m_{j-1}(t),\ \forall j \geq 1 \qquad "
+      r"\frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}m_3(t)}{\mathrm{d}t}$")
+
+fig.tight_layout(pad=0.3)
+fig.subplots_adjust(hspace=0.5)
+
+pos_b = axs[0, 1].get_position()
+x_centre = pos_b.x0 + pos_b.width / 2
+fig.text(x_centre, pos_b.y0 - 0.07, "Method of moments equations:",
+         ha="center", va="top", fontsize=6, fontweight="bold")
+fig.text(x_centre, pos_b.y0 - 0.10, eq, ha="center", va="top", fontsize=6,
+         bbox=dict(boxstyle="square,pad=0.4", fc="white", ec="black", lw=0.6))
+
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300, bbox_inches="tight", pad_inches=0.02)
