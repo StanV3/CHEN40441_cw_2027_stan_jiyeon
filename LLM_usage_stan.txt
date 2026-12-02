@@ -1,0 +1,1930 @@
+Stan Valev
+
+CHEN40441 - Coursework
+
+2/12/2026
+
+LLM usage:
+
+CHAT 1:
+
+---
+
+Me:
+
+Hey, i just need some help putting all my and my team-mate's work together.
+
+im about to finish writing up the entire report (check the context file for the marking criteria and previous chats where necessary) 
+
+i have attached the latex documents, the graph im going to use, the code for the model and the 2 word docs, one of them is mine that has general points i want to talk about and one is for my team-mate who did the mom and finite difference model (i have slightly modified it, so maybe change what they wrote)
+
+can you compile all this information into another latex document please, keeping the formatting
+
+(pasted 2 drafts of word and my own latex file, and the code that we created)
+
+----
+
+claude output:
+
+I'll start by reading the two Word documents and the marking brief in the project, since the LaTeX compilation depends on all three.
+
+The brief and both Word documents are read. Next I'll check whether a LaTeX toolchain is available so I can compile and check the two-page limit.
+
+I have what I need: the teammate's draft, your notes, and the code. Before writing, I checked her draft against the code and the figure, and several of her numbers conflict with them. I'll fix those and mark anything I can't verify without running the script.
+
+The sandbox TeX install lacks the soul package used for highlighting. Your Overleaf setup will have it, so for the local test I'll swap in a yellow-box stand-in for \hl in a scratch copy only.
+
+The failure is in my highlight placeholders: soul's \hl (and the stand-in) cannot contain math mode, so the $...$ inside \hl{} breaks everything after it. I'll keep highlighted text plain and move the math outside the highlight.
+
+The layout works: the figure sits at the top of page 3, footers read "of 2", and the highlights mark the open items. I'll make three small wording fixes (the step sizes, the 2k model's approach to c*, and removing hyperref's red link boxes), then check the title page and the em-dash rule.
+
+The combined note is ready: /mnt/user-data/outputs/CHEN40441_technical_note_combined.tex, with fig_report.png alongside it. Keep both in the same folder. It compiles to two pages plus the title page, so it fits the brief's limit.
+
+Changes to Jiyeon's draft
+
+Several of her statements conflicted with the code or the figure, so I corrected them:
+
+The MoM markers match the 3-parameter model, not the power law.
+The snapshot times are 4.7 s, 15 s, 124 s, 48 min and 24 h, as in the figure legend.
+The 2-parameter and 3-parameter models differ because the exponential term stops growth near S = 1, so the 3-parameter run stalls at 89% yield.
+The crystal mass rises from 1 to 2.99 g, from the mass balance.
+The solver is a finite-volume scheme with a van Leer limiter, so I renamed "finite difference" to match the code.
+The optimum sits on the 20 g/kg upper bound, which I added as a point to discuss.
+I removed her "exact solution" wording and the stray notes in Limitations.tex.
+
+Still highlighted, needs the console output
+
+The 3-parameter growth constants, their uncertainties and R².
+The productivity of 12.2 g/(h kg) and "six times the reference". The figure reads about 12, and I could not check the reference value.
+The sensitivity claims (batch time, nucleation limit and the power-law check). These are not in the code.
+The MoM error values and the c0 = 16 g/kg nuclei agreement.
+The Khaddour et al. (2010) citation, which I could not verify.
+
+Run main_file_new_model.py and copy its printed values into the highlighted spots.
+
+Other points to check
+
+Equation numbers are automatic, so J is (3), not (2) as in the brief.
+The title page contribution split and the credit statement are my drafts. Confirm them with Jiyeon.
+The date is now 2 December 2026, the deadline. The header still says "Group 3" and the title "Optimus will Save the World", while the code is titled "Blueprint for Survival".
+At 4.5 in wide, the figure's axis labels are small. The brief allows up to 7 in, but the two-page limit makes that hard to fit.
+Overleaf has the soul package for the highlights. My local test used a stand-in, so check the final layout there.
+
+---
+
+me:
+
+can you say a command i can add to the main.tex file to reduce the line spacing for the document?
+
+
+claude:
+
+Add this to the preamble of main.tex, before \begin{document}:
+
+latex
+\linespread{0.95}
+
+Values below 1 tighten the spacing. Try 0.95 first, and go down to 0.9 if the note is still over two pages. Recompile after each change to check the page count.
+
+---
+
+me:
+
+is there a way to have the section heading and the subsection heading on the same line?
+
+claude:
+
+Yes, with titlesec's run-in option, which puts a heading on the same line as the paragraph that follows it. Replace the existing \titleformat{\subsection} line in the preamble with:
+
+latex
+\titleformat{\subsection}[runin]{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}[\enspace]
+\titlespacing*{\subsection}{0pt}{0.8ex plus .2ex}{0.5em}
+
+Each subsection heading then sits at the start of its paragraph, which also saves vertical space for the two-page limit. Two caveats:
+
+A run-in heading only works when body text follows it directly. Subsections 2.3 (Operating conditions) and 2.1 (where the equation table comes after the paragraph) would need the table or list moved, or those headings left as normal headings.
+Your section heading (for example "1 Introduction") will still sit on its own line above the run-in subsection, since sections and subsections are different levels. Putting a section and a subsection on one line is not supported by titlesec without a custom format, which would be harder to read.
+
+If you tell me which headings you want merged, I can apply it to the file.
+
+----
+
+me:
+
+also, isnt a4 paper 8.27 in by 11.67 in? i think we are using too little space for this document with the margins being too large, what change can i implement to make better use of the space?
+
+
+claude:
+
+You're right that A4 is about 8.27 by 11.69 in. The problem is the geometry line. total={6.5in, 8.5in} fixes the text block at 6.5 by 8.5 in, which leaves about 1.6 in of empty space above and below the text once the header and footer are placed. The sides are also wider than they need to be.
+
+Replace the geometry line in the preamble with:
+
+latex
+\usepackage[a4paper, top=2cm, bottom=2cm, left=2cm, right=2cm, headheight=14pt, footskip=20pt]{geometry}
+
+This gives a text block of about 17 by 25.7 cm (6.7 by 10.1 in), roughly 50% more text height than before. The headheight setting also removes the usual fancyhdr warning about the header being too small.
+
+Your brief limits the note to two pages, 10pt sans serif font, and one figure up to 7 by 5 in. It does not set margins, so this change is within the rules. A 2 cm margin is a standard choice, but check whether your module guidance has a margin requirement. Once this is in, you may be able to restore the figure to its original 4.9 in width, since the extra vertical space may let it fit.
+
+
+---
+
+me:
+
+if i have this as the figure with this caption, how to would i change its text size to 7 and make the text blue and properly caption it?
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=7in, height=5in]{fig_report.png}
+\caption{\textit{(a) Fits of Eqs.(1-3) to the growth and nucleation data. (b) Concentration and mean size $L10$ against time from the PBE with Eq.(1) (dotted) and Eq.(2) (solid); MoM results are shown as markers. (c) CSD from $t=0s-24h$. (d) Productivity against $c0$ for each temperature; crosses mark nuclei above $0.1\%$ of seeds, with the optimum line in red ($23 ^\circ C$).
+}}
+\label{fig:results}
+\end{figure}\
+\vspace{-25pt}
+
+claude:
+
+Here is the corrected figure block. It sets the caption to 7 pt blue, and it fixes the caption text: units, subscripts, and the stray \.
+
+latex
+\begin{figure}[H]
+\centering
+\includegraphics[width=6.5in, height=4.64in]{fig_report.png}
+\captionsetup{font={color=blue}}
+\caption{\fontsize{7}{8.5}\selectfont\textit{(a) Fits of Eqs.~(1)--(3) to the growth and nucleation data. (b) Concentration and mean size $L_{10}$ against time from the PBE with Eq.~(1) (dotted) and Eq.~(2) (solid); MoM results are shown as markers. (c) CSD from $t = 0$\,s to 24\,h. (d) Productivity against $c_0$ for each temperature; crosses mark nuclei above 0.1\% of seeds, with the optimum line in red ($23\,^\circ$C).}}
+\label{fig:results}
+\end{figure}
+\vspace{-25pt}
+
+What changed:
+
+Caption colour and size: \captionsetup{font={color=blue}} makes the caption blue, and \fontsize{7}{8.5}\selectfont sets it to 7 pt on an 8.5 pt baseline. The caption package's size keywords only give the standard sizes, so the explicit \fontsize is needed for exactly 7 pt.
+Units and symbols: $L_{10}$, $c_0$ and $23\,^\circ$C are now proper maths, and t = 0$\,s to 24\,h replaces the hyphenated range.
+Stray backslash: the \ after \end{figure} has been removed, since it added an unintended space.
+Width: 7 in is wider than the 6.7 in text block from the margin change, so the figure would overflow the page. I set it to 6.5 in wide, with the same 7:5 aspect ratio. If you need exactly 7 in, the margins must go back to about 1 in on each side.
+
+
+----
+
+
+me:
+
+what package do i need for captionsetup?
+
+claude:
+
+\captionsetup comes from the caption package, which isn't loaded in your preamble, so LaTeX will stop with "Undefined control sequence". Add this line to the preamble, after \usepackage{xcolor} (already loaded):
+
+latex
+\usepackage{caption}
+
+If you'd rather not add a package, you can drop the \captionsetup line and colour the caption text directly:
+
+latex
+\caption{\fontsize{7}{8.5}\selectfont\textcolor{blue}{\textit{(a) Fits of Eqs.~(1)--(3) ...}}}
+
+This keeps the same blue 7 pt caption without the package. The caption package is still the cleaner option, since it also controls the caption's layout and label.
+
+
+---
+
+
+me:
+
+right now i have:
+
+1 Introduction
+1.1 Overview of the study
+
+with this formatting:
+
+\section{Introduction}
+\subsection{Overview of the study}
+
+how do i make them on the same line in latex?
+
+
+claude:
+
+You can do this by making the section heading run in as well, so it joins the subsection heading on the same line. Replace both \titleformat lines in the preamble with:
+
+latex
+\titleformat{\section}[runin]{\normalfont\normalsize\bfseries}{\thesection}{0.5em}{}[\enspace]
+\titleformat{\subsection}[runin]{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}[\enspace]
+\titlespacing*{\section}{0pt}{1.2ex plus .2ex}{0em}
+\titlespacing*{\subsection}{0pt}{0em}{0.5em}
+
+Then keep your code as it is:
+
+latex
+\section{Introduction}
+\subsection{Overview of the study}
+This study identifies ...
+
+The output should be 1 Introduction 1.1 Overview of the study This study identifies ..., with the body text running on from the heading. Two caveats:
+
+The section heading is now run in too, so it will no longer have its own line. Check the layout after compiling, as a section with no body text before its subsection may look odd.
+titlesec does not always chain two run-in headings cleanly. If it does not work, the simple fallback is to write the heading by hand, dropping the \section and \subsection commands:
+latex
+\noindent\textbf{1 Introduction}\quad\textbf{1.1 Overview of the study}\par
+This study identifies ...
+
+The fallback is reliable, but the numbering becomes manual, so it will not update if you add or remove sections.
+
+---
+
+
+me:
+
+this is how it looks right now, i dont want the text to run after the subsection title and the section headings are still separate: 
+
+this is my preamble:
+
+\documentclass[10pt,a4paper]{article}
+%size of a4 8.27 × 11.69 inches
+\usepackage[english]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+%\usepackage[a4paper, total={7in, 10in}]{geometry}
+\usepackage[a4paper, top=1.5cm, bottom=1.5cm, left=1.5cm, right=1.5cm, headheight=14pt, footskip=20pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{amsfonts, amssymb, amsmath}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[version=4]{mhchem}
+\usepackage[table]{xcolor}
+\usepackage[numbers]{natbib}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{gensymb}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{soul}
+\titleformat{\section}[runin]{\normalfont\normalsize\bfseries}{\thesection}{0.5em}{}[\enspace]
+\titleformat{\subsection}[runin]{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}[\enspace]
+\titlespacing*{\section}{0pt}{1.2ex plus .2ex}{0em}
+\titlespacing*{\subsection}{0pt}{0em}{0.5em}
+
+claude:
+
+Titlesec's run-in format only puts a heading on the same line as the paragraph after it, so it can't put a section and a subsection on one line and keep the body text on the next line. The reliable way is a small command that prints both headings together. Remove the four \titleformat and \titlespacing lines from your preamble and add this in their place:
+
+latex
+\newcommand{\headpair}[4]{%
+  \par\addvspace{1.2ex plus .2ex}%
+  \noindent\textbf{#1 #2}\hspace{1.5em}\textbf{#3 #4}\par
+  \nopagebreak\addvspace{0.4ex}\nopagebreak
+}
+
+Then replace each \section{...} and \subsection{...} pair in the body with one line, for example:
+
+latex
+\headpair{1}{Introduction}{1.1}{Overview of the study}
+This study identifies the operating conditions ...
+
+Each pair prints as 1 Introduction 1.1 Overview of the study, with the body text starting on the next line. The numbers are typed by hand, so they will not update if you add or remove sections. Use the same pattern for the other headings, for example \headpair{2}{Methodology}{2.1}{Nucleation and growth parameter estimation}.
+
+---
+
+me:
+
+i think having it as this format will make it neater, is there a way to have no indent if its section 1.2 for example? i just left the first \headpair{}{}... blank when i wrote sections 1.2 etc
+
+claude:
+
+The indent comes from the \hspace{1.5em} that sits between the two headings. When the first pair is blank, that space still prints, which pushes the line in. The fix is to skip the space when the first argument is empty. Replace the \headpair definition in your preamble with:
+
+latex
+\newcommand{\headpair}[4]{%
+  \par\addvspace{1.2ex plus .2ex}%
+  \noindent
+  \ifx\empty#1\empty\else\textbf{#1 #2}\hspace{1.5em}\fi
+  \textbf{#3 #4}\par
+  \nopagebreak\addvspace{0.4ex}\nopagebreak
+}
+
+Your existing calls then work unchanged. A call such as \headpair{}{}{1.2}{Importance of Process Simulation for Crystallisation} prints the subsection heading flush left with no indent.
+
+---
+
+how would i add this equation:
+
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2em}}c@{\hspace{2em}}c@{}}
+$\displaystyle \frac{\mathrm{d}m_0(t)}{\mathrm{d}t} = J$ &
+$\displaystyle \frac{\mathrm{d}m_j(t)}{\mathrm{d}t} = j\,G\,m_{j-1}(t), \quad \forall j \geq 1$ &
+$\displaystyle \frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}m_3(t)}{\mathrm{d}t}$
+\end{tabular}
+\end{center}
+
+in python to a figure?
+
+this is the code so far: i want to add these equations to (b)
+
+(included the code for our python file, included the mom equations in a picture)
+
+claude:
+
+You can add the three equations under panel (b) with ax.text, using matplotlib's built-in maths rendering, so you don't need LaTeX installed. Add this after the existing ax.set_title("(b) ...") line in the panel (b) block:
+
+python
+eq_lines = [
+    r"$\frac{\mathrm{d}m_0(t)}{\mathrm{d}t} = J$",
+    r"$\frac{\mathrm{d}m_j(t)}{\mathrm{d}t} = j\,G\,m_{j-1}(t), \quad \forall j \geq 1$",
+    r"$\frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}m_3(t)}{\mathrm{d}t}$",
+]
+for k, line in enumerate(eq_lines):
+    ax.text(0.5, -0.30 - 0.11 * k, line, transform=ax.transAxes,
+            ha="center", va="top", fontsize=6)
+
+Then change the figure-saving line to include the extra space below the panel, and add a bit more vertical gap between the rows so the equations don't overlap panel (d):
+
+python
+fig.tight_layout()
+fig.subplots_adjust(hspace=0.75)
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300, bbox_inches="tight")
+
+Notes:
+
+The three lines are stacked rather than side by side, because a single line would be wider than panel (b).
+hspace controls the gap between the top and bottom rows. Raise it if the equations still touch panel (d), or lower it if the figure looks too spread out.
+bbox_inches="tight" stops the equations being cropped at the image edge.
+Your report already shows these equations in the LaTeX Methodology section, so you may prefer to leave them out of the figure and keep the figure to panels only. That would also free space for the figure's small text.
+
+----
+
+
+me:
+
+its rendering quite badly, any way to make the equations in one line instead of separate lines, and put a box around them?
+
+i dont want the other figures to look "squeezed"
+
+
+
+claude:
+
+
+
+Put the three equations in one boxed line under the whole figure, and make the figure a little taller so the four panels keep their original size. Make these three changes in the Python file:
+
+Delete the eq_lines loop you added inside panel (b).
+Change the figure size line to:
+python
+fig, axs = plt.subplots(2, 2, figsize=(7, 5.6))
+Replace the fig.tight_layout() and fig.savefig(...) lines at the end of the script with:
+python
+eq = (r"$\frac{\mathrm{d}m_0(t)}{\mathrm{d}t} = J \qquad "
+      r"\frac{\mathrm{d}m_j(t)}{\mathrm{d}t} = j\,G\,m_{j-1}(t),\ \forall j \geq 1 \qquad "
+      r"\frac{\mathrm{d}c(t)}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}m_3(t)}{\mathrm{d}t}$")
+
+fig.tight_layout(rect=[0, 0.07, 1, 1])
+fig.text(0.5, 0.015, eq, ha="center", va="bottom", fontsize=6.5,
+         bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="black", lw=0.6))
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300, bbox_inches="tight")
+
+Why this works:
+
+The taller canvas (5.6 in instead of 5 in) gives the bottom strip its own space, so the panels are not compressed.
+rect=[0, 0.07, 1, 1] tells tight_layout to leave the bottom 7% free for the equations.
+fig.text places all three equations on one line, centred, inside a black-bordered box.
+
+If the line is wider than the figure, reduce fontsize to 5.5, or change the \qquad spacing to \quad.
+
+
+
+---
+
+me:
+
+how can the box be moved under plot (b)? i still want it to be in one line as well
+
+
+
+claude:
+
+Place the box centred under panel (b), using that panel's position, and increase the vertical gap so it sits between (b) and the bottom row. Replace the fig.tight_layout(...) and fig.text(...) lines at the end of the script with:
+
+python
+fig.tight_layout()
+fig.subplots_adjust(hspace=0.8)
+
+pos_b = axs[0, 1].get_position()
+x_centre = pos_b.x0 + pos_b.width / 2
+fig.text(x_centre, pos_b.y0 - 0.14, eq, ha="center", va="top", fontsize=5.5,
+         bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="black", lw=0.6))
+
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300, bbox_inches="tight")
+
+Keep the eq = (...) definition you already have.
+
+pos_b finds where panel (b) sits after layout, so the box is centred under it.
+pos_b.y0 - 0.14 puts the top of the box below the "Time [s]" label. Adjust this number if the box is too high or too low.
+hspace=0.8 opens the gap between the top and bottom rows. Lower it if the gap is too large, or raise it if the box touches panel (d)'s title.
+fontsize=5.5 keeps the equations on one line within panel (b)'s width. Raise it only if you have room.
+
+
+---
+
+me:
+
+nice that fits perfectly, now can you suggest how i can reduce the space between the box and the graphs?
+
+claude:
+
+Two numbers control the gaps, and you can tune them separately:
+
+Gap above the box (between "Time [s]" and the box): this is set by the 0.14 in pos_b.y0 - 0.14. Reduce it to move the box up, for example pos_b.y0 - 0.09.
+Gap below the box (between the box and the bottom row): this is set by hspace. Reduce it to pull the bottom row up, for example fig.subplots_adjust(hspace=0.6).
+
+Try 0.09 and hspace=0.6 first. If the box then touches the "Time [s]" label or the panel (d) title, step each value back by about 0.02 and 0.05 respectively.
+
+---
+
+me:
+
+suggest how i can add a title to the equations and what are other box styles for bbox? i want to see one that has straight edges and not rounded ones
+
+claude:
+
+You can add a title as a separate line above the box, and use square for straight edges:
+
+python
+fig.text(x_centre, pos_b.y0 - 0.09, "Method of moments equations",
+         ha="center", va="top", fontsize=6, fontweight="bold")
+fig.text(x_centre, pos_b.y0 - 0.15, eq, ha="center", va="top", fontsize=5.5,
+         bbox=dict(boxstyle="square,pad=0.4", fc="white", ec="black", lw=0.6))
+
+Move the box's y value down a little (here -0.15 instead of -0.14) to make room for the title. If the title and box still look too far apart, reduce the gap between them by a few hundredths.
+
+Other boxstyle options for bbox:
+
+square: straight edges, sharp corners (what you want)
+round and round4: rounded corners (round4 is smoother)
+sawtooth and roundtooth: zig-zag edges
+larrow, rarrow, darrow: arrow-shaped outlines
+circle and ellipse: round shapes
+
+Each can take pad to set the space inside the border, for example "square,pad=0.6" for more padding. Your fc controls the fill colour and ec the border colour.
+
+---
+
+me:
+
+is there any way to reduce the margins of the figure?
+
+claude:
+
+Yes. The outer whitespace comes from two places: tight_layout's default padding, and the padding savefig adds around the image. You can reduce both.
+
+Change the layout line and the save line like this:
+
+python
+fig.tight_layout(pad=0.3)
+fig.subplots_adjust(hspace=0.6)   # keep your existing hspace value here
+
+# ... your fig.text lines for the title and box stay as they are ...
+
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300,
+            bbox_inches="tight", pad_inches=0.02)
+pad=0.3 sets the padding that tight_layout leaves at the edges of the figure. The default is 1.08 font sizes.
+pad_inches=0.02 reduces the border that savefig adds around the saved image.
+
+If you want exact control, you can set the edges directly instead of using tight_layout:
+
+python
+fig.subplots_adjust(left=0.06, right=0.98, top=0.96, bottom=0.04, hspace=0.6)
+
+Lower left and bottom to move the axes closer to the figure edges, and raise right and top for the same effect on those sides. Keep hspace at the value you chose for the gap around the box. The box position is calculated from panel (b), so it will follow these changes automatically.
+
+---
+
+CHAT 2:
+
+---
+
+me:
+
+all done, worked through it and now i have a figure
+
+i have this to output it:
+
+
+fig.tight_layout()
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300)
+print("figure saved in " + folder)
+
+how do i make the output 5 in wide, taking 1/4 of the page?
+
+claude:
+
+Set the figure size before tight_layout() and savefig():
+
+python
+fig.set_size_inches(5, 3.5)  # width 5 in, height 3.5 in (change to suit)
+
+fig.tight_layout()
+fig.savefig(os.path.join(folder, "fig_report.png"), dpi=300)
+print("figure saved in " + folder)
+
+If you want to keep the height the figure already has, use fig.set_size_inches(5, fig.get_figheight()). Avoid bbox_inches="tight" in savefig, because it crops the saved image and changes its width.
+
+The "1/4 of the page" part depends on where the figure goes. A 5 in figure is already more than half the width of an A4 page (about 8.3 in, or roughly 6.3 in of text width with standard margins). If you need it to take a quarter of the page width when placed, scale it at insertion instead. In LaTeX, for example, use \includegraphics[width=0.25\textwidth]{fig_report.png}, and it will come out at about 1.6 in. Tell me which layout you want and I can adjust the size.
+
+------
+
+me:
+
+how would i change the figure to display the final two times as minutes and hours?
+
+i currently have this with simulation_time being a variable
+
+# (c) solid phase: CSD at different yields
+ax = axs[1, 0]
+snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.95], yield_ref, output_times)) + [simulation_time]
+for k in range(len(snapshot_times)):
+    i = np.argmin(np.abs(output_times - snapshot_times[k]))
+    ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (len(snapshot_times) - 1)),
+            label="t = {t:.3g} s (yield {y:.0%})".format(t=output_times[i], y=yield_ref[i]))
+ax.set_xlim(0, largest_crystal + 20)
+ax.set_xlabel("Crystal size L [µm]")
+ax.set_ylabel("n [#/(µm kg solvent)]")
+ax.legend(loc="upper left")
+ax.set_title("(c) Solid Phase Crystal Size Distribution")
+
+claude:
+
+Format the label by time unit only for the last two snapshots. The rest keep seconds:
+
+python
+# (c) solid phase: CSD at different yields
+ax = axs[1, 0]
+snapshot_times = [0] + list(np.interp([0.25, 0.5, 0.75, 0.95], yield_ref, output_times)) + [simulation_time]
+n_snap = len(snapshot_times)
+for k in range(n_snap):
+    i = np.argmin(np.abs(output_times - snapshot_times[k]))
+    t = output_times[i]
+    if k >= n_snap - 2:  # final two snapshots: minutes and hours
+        if t < 3600:
+            t_label = "{:.3g} minutes".format(t / 60)
+        else:
+            t_label = "{:.3g} hours".format(t / 3600)
+    else:
+        t_label = "{:.3g} s".format(t)
+    ax.plot(L, n_ref[i], color=plt.cm.viridis(k / (n_snap - 1)),
+            label="t = {t} (yield {y:.0%})".format(t=t_label, y=yield_ref[i]))
+ax.set_xlim(0, largest_crystal + 20)
+ax.set_xlabel("Crystal size L [µm]")
+ax.set_ylabel("n [#/(µm kg solvent)]")
+ax.legend(loc="upper left")
+ax.set_title("(c) Solid Phase Crystal Size Distribution")
+
+With simulation_time = 86400, the last label reads "24 hours". The second-to-last reads "41 minutes" (2460 s), assuming the nearest output time is close to that value. The label uses the actual output time output_times[i], so it matches the curve it belongs to.
+
+
+----
+
+
+me:
+
+how would i change the colours of figure c to the magma colour style?
+
+claude:
+
+Change the colormap in the plt.cm.viridis(...) call in panel (c) to plt.cm.magma:
+
+python
+ax.plot(L, n_ref[i], color=plt.cm.magma(k / (n_snap - 1)),
+        label="t = {t} (yield {y:.0%})".format(t=t_label, y=yield_ref[i]))
+
+Magma runs from near-black through purple and orange to pale yellow. The first curve (t = 0 s) will be almost black, so it may be hard to see against the axes. If that's a problem, you can start the colormap slightly inward, for example plt.cm.magma(0.1 + 0.8 * k / (n_snap - 1)).
+
+---
+
+me:
+
+what are the other colour styles that exist, can you give me the colours for them too?
+
+claude:
+
+Matplotlib has over a hundred colormaps. The ones most useful for an ordered series like your snapshots are below. Each name works as plt.cm.<name>.
+
+Perceptually uniform sequential (recommended for ordered data):
+
+viridis (your current style)
+plasma
+inferno
+magma
+cividis (designed to stay readable for colour-blind viewers)
+
+Other sequential:
+
+Single hue: Blues, Greens, Oranges, Reds, Purples, Greys
+Multi-hue: YlOrRd, YlGnBu, GnBu, BuPu, PuRd, RdPu, YlGn
+
+Cyclic (for angles or periodic data): twilight, twilight_shifted, hsv
+
+Diverging (for data with a meaningful midpoint, not ideal for your snapshots): coolwarm, RdBu, RdYlBu, Spectral, PiYG, BrBG, PuOr
+
+Qualitative (for unordered categories): tab10, tab20, Set1, Set2, Dark2, Paired
+
+Rainbow-style (generally avoided because they are hard to read in greyscale and for colour-blind viewers): jet, rainbow, turbo, nipy_spectral
+
+I can't list every hex code here, but you can print the colours for any map yourself:
+
+python
+import matplotlib.pyplot as plt
+from matplotlib.colors import to_hex
+
+cmap = plt.cm.magma  # change to any name above
+for x in [0, 0.25, 0.5, 0.75, 1.0]:
+    print(x, to_hex(cmap(x)))
+
+To see every available name, run print(sorted(plt.colormaps())). Names ending in _r are the same map reversed.
+
+
+----------
+
+CHAT 3:
+
+-----------
+
+me:
+
+hey, can you lay out the basics of the latex file for my coursework?
+
+i added a context file, let me know if you cant see it,
+
+since its only two pages, the space for each section should be equivalent to the mark attributed to it, eg, its out of 30 marks and the results section is 15 marks, then it should cover a page of writing/figure
+
+we have not finished yet, so no need to write anything in any of the sections, can have placeholder text/ what each section should cover
+
+
+claude:
+
+I can see all four files and the coursework brief (SoF-Coursework-26-27.pdf) in the project, so the skeleton follows the marking scheme. It's in CHEN40441_technical_note_skeleton.zip, with placeholder text only in every section.
+
+Page budget (30 marks = 2 pages, about 1/15 page per mark)
+
+Introduction: 3 marks, about 0.2 page (overview 1.5, importance of simulation 1.5)
+Methodology: 6 marks, about 0.4 page (parameter estimation 1, PBE model and semi-discrete scheme 3, operating conditions 1, assumptions 1)
+Results: 15 marks, about 1 page, including the single figure (max 4 subplots, max 5 in wide)
+Limitations: 6 marks, about 0.4 page (limitations 3, improvements 3)
+
+What I changed
+
+Font and size: 10 pt Helvetica (sans serif), as the brief requires.
+Contribution page: titlepage.tex is now the first page, with a table for names, student IDs, emails and contributions, the code link (your GitHub repo), and a CRediT placeholder. The brief says this page doesn't count toward the limit, so the note starts on page 2.
+Structure: main.tex now inputs the four sections in order. I removed the empty structure.tex.
+Header: "Initial Report 2026/27" is now "Technical Note 2026/27".
+Introduction: I removed the instrument uncertainty table (manometer and stopwatch), which doesn't fit a crystallisation model, and the stray "T".
+Bibliography: References.bib holds the three further-reading entries. I didn't have their full titles, so each has a bracketed title placeholder to fill in.
+
+Checks
+
+I compiled the skeleton with pdflatex. It gives one contribution page plus two note pages, with no layout errors.
+The bibliography didn't render in my sandbox because the IEEEtranN style file is missing there. It should work on Overleaf, but the reference list will take a few lines of the second page, so keep the final text tight.
+
+Things to confirm
+
+I assumed the contribution page is separate from the two-page limit, as the brief says. If your lecturer counts it, the note would need to fit on one page.
+The logo line is commented out, since the logo file's path (misc/manchester uni logo.png) doesn't match the uploaded file name. Add it back if you want the logo on the contribution page.
+The Results placeholder box is sized for a figure of about 2.8 in height. Your real figure will likely be taller, so the text may need trimming.
+CHEN40441 technical note skeleton
+ZIP
+
+----
+
+me:
+
+can you provide an inline suggestion on how to change the font to arial?
+
+claude:
+
+Choosing a LaTeX font package for Arial.
+
+The file already uses a sans serif font, but it's Helvetica rather than Arial. Helvetica and Arial are metrically compatible, so the layout is the same. If you want Arial itself, you have two options.
+
+Option 1: keep pdfLaTeX and Helvetica (what the skeleton uses now). The main.tex preamble already has:
+
+latex
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+This is the simplest option and is accepted for the brief's "Arial, Helvetica" requirement.
+
+Option 2: use Arial itself with XeLaTeX or LuaLaTeX. Replace the two lines above with:
+
+latex
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setsansfont{Arial}
+
+Then in Overleaf set the compiler to XeLaTeX or LuaLaTeX (Menu, then Compiler). If Arial isn't installed on the compiling machine, use Liberation Sans instead, which is also metric-compatible with Arial.
+
+Keep \documentclass[10pt,a4paper]{article} as it is, so the text stays at 10 pt. Check the page count after the change, since the font switch can shift line breaks slightly.
+
+
+---
+
+me:
+
+how can i reduce the size and spacing between headings?
+
+claude:
+
+Adjusting LaTeX section heading spacing and size.
+
+You can change heading size and spacing with the titlesec package. Add this to the preamble of main.tex, after the helvet lines:
+
+latex
+\usepackage{titlesec}
+
+% Section headings: normal text size, bold, smaller space above and below
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .2ex}{0.4ex}
+
+% Subsection headings: normal text size, bold, tighter spacing
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.8ex plus .2ex}{0.2ex}
+
+The first line in each block sets the font size and style. \normalsize removes the large default size that the article class gives section titles. The \titlespacing* line sets the space before and after each heading. Reduce the numbers to tighten the spacing further, or set them to 0pt to remove it.
+
+If you don't want the numbers, replace {\thesection}{0.5em}{} with {}{0em}{}, and the same for \subsection.
+
+Check the page count after the change. Tighter headings can pull text onto page 2 and free space for the references.
+
+---
+
+me:
+
+why do i get a red line when trying to compile the document under 0em when i write:
+
+\begin{itemize}
+    \itemsep0em
+    \item Reference from table 1 in \hl{[ref]}: $c_0 = 8 g/kg$, $T = 15^{\circ}C$, $seed =1g \space(100 \pm 10 \mu m)$, $t_{max}=24h$
+    \item 1
+\end{itemize}
+
+claude:
+
+The red marker comes from the error log, and I can't see the exact message from here. Three lines in your snippet will each cause an error on their own:
+
+\hl{[ref]} is undefined. \hl comes from the soul package, which the skeleton doesn't load. Add \usepackage{soul} to the preamble of main.tex.
+\space is undefined. LaTeX has no \space command. Inside math mode, use a spacing command such as \, or \quad instead.
+\itemsep0em is fragile. It works in some setups but not others. Use \setlength instead.
+
+Here is a corrected version:
+
+latex
+% preamble of main.tex
+\usepackage{soul}   % provides \hl
+
+% in the document
+\begin{itemize}
+    \setlength{\itemsep}{0pt}
+    \item Reference from Table 1 in \hl{[ref]}: $c_0 = 8\,\mathrm{g\,kg^{-1}}$, $T = 15\,^{\circ}\mathrm{C}$, seed $= 1\,\mathrm{g}\,(100 \pm 10\,\mu\mathrm{m})$, $t_{\max} = 24\,\mathrm{h}$
+    \item 1
+\end{itemize}
+
+The unit changes are optional but match the scientific style of the note: the original g/kg is ambiguous in math mode, and \mathrm{} keeps the units upright.
+
+If the error persists, copy the first line of the error from the log (the line beginning with !) and I'll pinpoint it.
+
+----
+
+me:
+
+how do i make the indent of each of the items smaller to fit it on one page
+
+claude:
+
+You can shrink the indent with the enumitem package. Add it to the preamble of main.tex:
+
+latex
+\usepackage{enumitem}
+
+Then set the left margin on the list:
+
+latex
+\begin{itemize}[leftmargin=1em, itemsep=0pt]
+    \item Reference from Table 1 in \hl{[ref]}: ...
+    \item 1
+\end{itemize}
+
+leftmargin=1em pulls the bullets close to the text. Use leftmargin=* if you want the text to align tightly with the bullet, or try 0.5em for an even smaller indent. itemsep=0pt also removes the gap between items, so you can drop the separate \setlength{\itemsep}{0pt} line.
+
+If you'd rather not add a package, use this instead, placed inside the environment before the first \item:
+
+latex
+\setlength{\leftmargin}{1em}
+
+---
+
+me:
+
+how would i label multiple equations in one line? i have these 3: 2 for G and 1 for J and just need to label all 3 of them in one line to save space
+
+
+claude:
+
+Put each equation in its own minipage and let LaTeX number them. I tested the snippet below in a 10 pt sans-serif A4 document, and it gives (1), (2) and (3) in one row:
+
+latex
+\noindent
+\begin{minipage}{0.22\textwidth}
+\begin{equation}\label{eq:growth2k}
+G = k_1 (S-1)^{k_2}
+\end{equation}
+\end{minipage}\hfill
+\begin{minipage}{0.45\textwidth}
+\begin{equation}\label{eq:growth3k}
+G = k_1 (S-1)^{k_2} \exp\left(-\frac{k_3}{S-1}\right)
+\end{equation}
+\end{minipage}\hfill
+\begin{minipage}{0.28\textwidth}
+\begin{equation}\label{eq:nuc}
+J = A \exp\left(-\frac{B}{(\ln S)^2}\right)
+\end{equation}
+\end{minipage}
+\medskip
+
+---
+
+me:
+
+the equations do no align, any way to fix that?
+
+claude:
+
+Updating you: the minipage approach doesn't line the three equations up reliably, so I'm testing a more robust version that puts all three in one row, with numbers that still work for references.
+
+Here is a version that fixes the alignment. I tested it. All three equations now share one baseline, \eqref works, and the next normal equation continues at (4).
+
+latex
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.5em}}c@{\hspace{2.5em}}c@{}}
+$\displaystyle G = k_1 (S-1)^{k_2}$ \quad (\refstepcounter{equation}\theequation\label{eq:growth2k}) &
+$\displaystyle G = k_1 (S-1)^{k_2} \exp\left(-\frac{k_3}{S-1}\right)$ \quad (\refstepcounter{equation}\theequation\label{eq:growth3k}) &
+$\displaystyle J = A \exp\left(-\frac{B}{(\ln S)^2}\right)$ \quad (\refstepcounter{equation}\theequation\label{eq:nuc})
+\end{tabular}
+\end{center}
+
+Why the minipages didn't line up: each minipage aligned on its own box, not on the equation's baseline, so the taller fractions pushed things up or down. A single table row puts every cell on the same baseline.
+
+How it works:
+
+Each cell holds an equation and its number. \refstepcounter{equation}\theequation produces the next equation number, and the \label right after it lets you cite with Eq.~\eqref{eq:growth3k}.
+The \hspace{2.5em} values set the gaps between the three equations. If the row is too wide, lower them (for example 1.5em), or replace \quad with \,.
+This replaces the $$ ... $$ blocks. Don't wrap it in an equation or \[ \] environment, because those don't allow several \labels and give an error.
+
+---
+
+chat 4 (coding)
+
+---
+
+
+also, question about vs code, if i have a repo on my icloud, i keep getting this error, i know that this file exists, as it is sitting RIGHT THERE on the left hand side, the name is correct too, what do you reccomend me to do so this stops happening?
+
+The file is fine. The error is in the path VS Code built: it glued the folder path and the full file path together with stray quote marks, so Python is looking for a file that doesn't exist. Your path has spaces (000 Uni, Y4 Sem 1, Sci Form) and iCloud's com~apple~CloudDocs, and that combination often trips up how VS Code quotes the command.
+
+Quick fix for now: your terminal is already in the project folder, so just run:
+
+python CHEN40441_coursework_stan.py
+
+Check for a bad setting: open .vscode/settings.json, which is the untracked change in your Source Control panel. Look for anything about running files, such as python.terminal.executeInFileDir or a Code Runner setting. If you didn't write it, delete it. Then try the run button again.
+
+Proper fix: move the repo out of iCloud. I'd do this regardless, because iCloud and Git don't mix. iCloud can evict files to the cloud, sync .git mid-write, and create "file 2" conflict copies that can corrupt a repo.
+
+Commit and push everything first, including settings.json if you want to keep it.
+Clone the repo from GitHub into a short path with no spaces, such as ~/code/. Avoid ~/Documents if "Desktop & Documents" syncs to iCloud.
+Open that folder in VS Code and reselect your Python interpreter (bottom right, or Cmd+Shift+P then "Python: Select Interpreter").
+Copy any files that are untracked or not yet pushed, such as the CSV if you haven't committed it, then delete the iCloud copy.
+
+Renaming the iCloud folders to remove the spaces would probably also work, but it still leaves the sync risk.
+
+sorry, im new to coding, how do i clone the repo?
+
+Walking through pushing and cloning in GitHub Desktop.
+
+You're already in GitHub Desktop, so it's easy.
+
+Push first. Click the blue Push origin button. That sends your last commit (settings.json) to GitHub, so the clone has everything.
+Start the clone. In the menu bar choose File > Clone Repository... and open the GitHub.com tab. Your repo CHEN40441_cw_2027_stan_jiyeon should be in the list, so select it. It's private, but it appears because you're signed in.
+Choose where it goes. Click Choose... next to Local Path. Make a new folder with no spaces and outside iCloud, for example /Users/nats/code. Then click Clone.
+Switch to your branch. The clone may open on main. Click Current Branch at the top and pick Stan.
+Open it in VS Code. Click Open in Visual Studio Code (the button in your screenshot). Don't reopen the old iCloud copy.
+Check the files. Confirm your .py file and the CSV are in the new folder. If either is missing, it wasn't committed, so copy it over from the iCloud folder.
+Select the interpreter. Press Cmd+Shift+P, type "Python: Select Interpreter", and choose your Anaconda one.
+
+Then try the run button again. Once the new copy works, you can delete the iCloud folder, but only after checking that everything is on GitHub.
+
+thanks, that works now, all the coding is sorted. could you now provide more guidance on my next steps of the project? ie, expand steps 1-5 into more detailed "instructions" providing some guidance on how to code it all up, thank you
+
+Here are steps 1 to 5 in more detail, written as a build order with the functions and tools to reach for. I haven't written any code for you.
+
+1. Prepare the data
+Your CSV already has supersaturation, so you don't need c*(T) for the fitting. I suggested computing S earlier, but you don't need to. You need c*(T) later, in the PBE model.
+Check the columns for NaNs, zeros, and any S ≤ 1. np.log(S-1) and 1/np.log(S)**2 blow up at S = 1.
+Build boolean masks, for example mask = (S > 1) & (G > 0), and use S[mask] etc. for each fit. Growth and nucleation will need different masks, because J is probably ~0 at low S.
+Keep the units in comments: G is µm/s, J is #/s/kg.
+2. Fit the growth rate
+Initial guess by linear regression. Take logs of the model: ln G = ln k₁ + k₂·ln(S−1). Use np.polyfit(np.log(S-1), np.log(G), 1). The slope is k₂ and the intercept is ln k₁, so exponentiate it to get k₁.
+Refine with nonlinear least squares. Write a function growth(S, k1, k2) and pass it to scipy.optimize.curve_fit with p0 from step 1 and bounds=(0, np.inf).
+Weight the fit sensibly. Fitting raw G lets the large high-S values dominate. Fit in log space, or pass sigma proportional to G, so all S ranges count.
+Judge the quality.
+Compute R² and RMSE.
+Plot the data with the fit on log-log axes (using S−1 on x).
+Plot the residuals against S. A visible pattern means the model is wrong, not just noisy.
+Get parameter uncertainties from np.sqrt(np.diag(pcov)).
+If the power law fails, try BCF. Write growth_bcf(S, k1, k2) as k₁(S−1)²·tanh(k₂/(S−1)). Fit it the same way and compare the two models on residuals and RSS. Whichever you pick, state why in the note.
+3. Fit the nucleation rate
+Linearise. With x = 1/(ln S)² and y = ln J, the model is y = ln A − B·x. np.polyfit(x, y, 1) gives slope = −B and intercept = ln A.
+Mask carefully. Drop J = 0 points before the log. Points at very low S may be noise from the measurement, so look at the plot and restrict the fit to the range where J is clearly real.
+Refine with curve_fit on nucleation(S, A, B), again in log space.
+Check the fit. Plot ln J against x with the fitted line. A good fit is straight. Also plot J against S with the fitted curve over the data.
+Record A and B with their units. B is dimensionless, and A has the units of J.
+4. Interpret the kinetics
+Evaluate both fitted functions on a fine S grid, for example 1.01 to 3.
+Plot G and J together (log y-axis works well) and the ratio J/G. This shows where nucleation takes off relative to growth.
+Work out the number of seed crystals from the seed mass, density, shape factor and mean length. Then estimate the nuclei produced over the batch, roughly J × batch time at a given S, and compare the two numbers. If nuclei rival the seeds, you lose the narrow size distribution and filtration gets harder.
+Choose a target S window by this logic: high enough that growth is practical, low enough that J stays small compared with seed growth. Write this down as a criterion, such as "J × t_batch < X% of the seed number". You'll test it against the PBE results later.
+5. Set up the model
+Parameters. Keep one dictionary or a few clearly named variables holding Table 1 values and the fitted constants, so the parametric study can change c₀ and T in one place.
+Helper functions.
+solubility(T) from Eq. 3.
+supersaturation(c, T) = c / c*(T).
+growth(S) and nucleation(S) using your fitted parameters.
+Size grid. Use bin edges from 0 to 500 µm in steps of 1 µm, and bin centres at the midpoints. That gives 500 cells.
+Seed distribution.
+Evaluate a normal PDF (mean 100, σ 10) on the cell centres.
+Scale it so the seed mass equals 1 g. Mass = ρ·k_v·Σ(n·L³·ΔL).
+State the basis in the note. The simplest choice is per kg of solvent, which matches the units of c and J.
+State vector. Plan to pack the solid distribution and the concentration together as y = [n_1 ... n_N, c]. This lets one ODE solver advance both.
+Mass balance. c(t) = c₀ − ρ·k_v·(μ₃(t) − μ₃(0)), where μ₃ = Σ n·L³·ΔL. Check that the units come out in g/kg.
+Sanity check before building the solver. At 15 °C, c* is about 5.8 g/kg, so only about 2.2 g/kg can crystallise from c₀ = 8. If the 1 g of seeds absorbs all of that, the mass roughly triples, so the length grows by about 1.5× (cube root of the mass ratio). Your final solid-phase results should land close to that if nucleation is small.
+
+Commit after each step with a short message, so your Git history shows the progress.
+
+I'd suggest next doing steps 6 to 8, the PBE solver, its verification, and the method of moments. Do you want that next?
+
+okay, im lost on what you mean by the first two bullet points, can you expand the though process on why i need to do all that with the data? and can you write some code for these two bullet points? 
+
+ive got this so far, but i know i dont need to plot this data, it was just to see it
+
+import pandas as pd # this was from the 'working with csv files in python' page
+import numpy as np
+import math # for pi
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+filename = "SoF-Coursework-26-27-KineticData.csv" 
+
+kietic_data = pd.read_csv(filename)
+
+
+#getting the data from csv - Optimus kinetics
+supersaturation = kietic_data['Supersaturation [-]']
+growth_rate = kietic_data['Growth rate [μm s^{-1}]']
+nucleation_rate = kietic_data['Nucleation rate [s^{-1} kg^{-1}]']
+
+# SHOWING THIS DATA
+plt.subplot(2,1,1)
+plt.plot(supersaturation, growth_rate, 'b')
+plt.xlabel("supersaturation")
+plt.ylabel("growth rate")
+plt.title("1) supersaturation vs growth rate")
+
+plt.subplot(2,1,2)
+plt.plot(supersaturation, nucleation_rate, 'r')
+plt.xlabel("supersaturation")
+plt.ylabel("nucleation rate")
+plt.title("2) supersaturation vs nucleation rate")
+
+plt.tight_layout()
+plt.savefig("testofplt.png")
+
+# initial conditions for simulation
+initial_conc = 8 # g kg-1
+initial_temp = 15 # deg c
+
+# seed parameters (normal dist)
+average_length = 100 # micro meters
+standard_devation_of_length = 10 # micro meters
+seed_mass = 1 #g
+
+#particle params
+crystal_density = 1.11e-12 #g micrometers -3
+shape_factor = math.pi/4 # - for cylinder
+
+# num parameters (spatial discretization)
+max_length = 500 # micro meters
+bin_length = 1 # micro meters
+simulation_time = 86400 # s
+
+# equations:
+# growth rate (1)
+# G = k_1(S-1)^k_2
+
+G = ln(k_1) + k_2*ln(S-1)
+
+# nucleation rate (2)
+# J = A*exp(-B/((lnS)^2))
+
+# solubility eqaution (3)
+# c* =  a exp(bT)
+# where a:
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
+Why the data needs checking first
+
+Both fits are done in log space, and that has three consequences:
+
+Logs only accept positive numbers. np.log(0) gives -inf, and np.log of a negative number gives nan. A single bad value makes np.polyfit return nan for everything, or makes curve_fit fail with no useful message.
+Your data has exactly these cases. I checked the CSV and it has 41 rows with no missing values, but:
+One row has S = 1.0 (G = 0, J = 0). ln(S−1) is -inf there, and 1/(ln S)² divides by zero.
+Eight rows have J = 0 (all at S ≤ 1.35), so ln J is -inf.
+The masks decide which points each fit uses. G and J are zero in different places, so each fit gets its own mask.
+
+The very small J values (like 6e-31 at S = 1.4) are valid positive numbers and fine for a log fit.
+
+What the data suggests about the fit
+
+I checked how well a single power law could work. On a log-log plot of G against (S−1), the local slope falls from about 9 near S = 1.05 to about 1.1 near S = 2.8. A straight line fitted over the whole range only reaches R² ≈ 0.84 in log space. So your instinct about the poor fit was right, and the plot will be visibly curved. Keep this in mind in step 2:
+
+Check the residual plot before trusting any k₂.
+The reference condition has S ≈ 1.39, which sits in the curved region, so the fit must be good there.
+The BCF-type alternative is worth trying.
+
+The nucleation linearisation, by contrast, should come out very straight.
+
+Code for bullets 1 and 2
+
+Put this after your imports and data loading, replacing the plotting block (you said you only needed that to look at the data):
+
+python
+# 1) sanity checks on the raw data
+print(kietic_data.shape)                    # number of data points
+print(kietic_data.isna().sum())             # any missing values?
+print("rows with S <= 1:", (supersaturation <= 1).sum())
+print("rows with G == 0:", (growth_rate == 0).sum())
+print("rows with J == 0:", (nucleation_rate == 0).sum())
+
+# 2) masks: which points are valid for each log-based fit
+growth_mask = (supersaturation > 1) & (growth_rate > 0)
+nucleation_mask = (supersaturation > 1) & (nucleation_rate > 0)
+
+# apply the masks (to_numpy gives plain arrays, easier for fitting)
+S_g = supersaturation[growth_mask].to_numpy()
+G_g = growth_rate[growth_mask].to_numpy()
+S_n = supersaturation[nucleation_mask].to_numpy()
+J_n = nucleation_rate[nucleation_mask].to_numpy()
+
+# the transformed variables for the linearised fits (safe after masking)
+x_growth = np.log(S_g - 1)       # ln(S-1)
+y_growth = np.log(G_g)           # ln(G)
+x_nuc = 1 / np.log(S_n) ** 2     # 1/(ln S)^2
+y_nuc = np.log(J_n)              # ln(J)
+A bug to remove
+
+This line in your script will crash, because ln, k_1, k_2 and S aren't defined as Python names:
+
+python
+G = ln(k_1) + k_2*ln(S-1)
+
+Comment it out, since the fitting step will replace it. If you ever need a natural log in Python, it's np.log, not ln or np.ln.
+
+Once you've run this, do you want to move on to the growth fit (step 2)?
+
+Okay, how do i write the code to generate the k1 and k2 values for the growth rate?
+
+The code runs on your data. It has two parts. First you fit the power law from the brief, then you try one extra parameter, since the power law won't fit well on its own. This continues from the masked arrays S_g, G_g, x_growth and y_growth in your script.
+
+Fit the assigned power law
+python
+from scipy.optimize import curve_fit
+
+# model returns ln(G), so the fit minimises relative error
+def ln_growth_power(S, k1, k2):
+    return np.log(k1) + k2 * np.log(S - 1)
+
+# initial guess: straight-line fit to the log data
+slope, intercept = np.polyfit(x_growth, y_growth, 1)
+p0 = [np.exp(intercept), slope]            # [k1, k2]
+
+popt_A, pcov_A = curve_fit(ln_growth_power, S_g, y_growth,
+                           p0=p0, bounds=(0, np.inf))
+k1_A, k2_A = popt_A
+perr_A = np.sqrt(np.diag(pcov_A))          # 1-sigma uncertainty of each parameter
+
+def r2(y, y_fit):
+    return 1 - np.sum((y - y_fit)**2) / np.sum((y - np.mean(y))**2)
+
+print(k1_A, k2_A, perr_A)
+print("R2 (log space):", r2(y_growth, ln_growth_power(S_g, *popt_A)))
+
+Why each part is there:
+
+polyfit gives a quick starting point, because the log-transformed model is a straight line.
+curve_fit then refines it, and bounds keeps k₁ and k₂ positive.
+You fit ln G rather than G so the tiny low-S values count as much as the large ones.
+
+Expect k₂ ≈ 2.7 and R² ≈ 0.84. That is a poor fit, which confirms what you saw in the plot.
+
+Why it fails, and a fix
+
+A single power law has one fixed slope on a log-log plot, but your data's slope falls from about 9 at low S to about 1 at high S. A fit in linear space instead (k₂ ≈ 1.3) matches the high-S values but is badly wrong around S ≈ 1.4, which is where your reference run starts. Neither is acceptable.
+
+The usual fix is an extra exponential term. This matches physical growth mechanisms (2D nucleation-limited growth), where growth is suppressed near S = 1:
+
+G = k₁(S−1)^k₂ · exp(−k₃/(S−1))
+
+This reduces to your original equation when k₃ = 0, and it is linear in ln G:
+
+python
+def ln_growth_ext(S, k1, k2, k3):
+    return np.log(k1) + k2 * np.log(S - 1) - k3 / (S - 1)
+
+popt_B, pcov_B = curve_fit(ln_growth_ext, S_g, y_growth,
+                           p0=[k1_A, 1.0, 0.5], bounds=(0, np.inf))
+k1_B, k2_B, k3_B = popt_B
+print(popt_B, np.sqrt(np.diag(pcov_B)))
+print("R2 (log space):", r2(y_growth, ln_growth_ext(S_g, *popt_B)))
+
+This version fits essentially perfectly, with R² very close to 1.
+
+What to do with the results
+Plot both fits against the data on log-log axes with (S−1) on x, plus the residuals against S. Showing the failed power law next to the working extension makes a strong figure panel.
+In the note, say the brief's two-parameter form was fitted first and was inadequate (give the R² and the error at the reference S), and that the extra term is the standard mechanistic correction. That is the justification the marking asks for.
+Use the extended model, with its k₁, k₂, k₃, as growth(S) in the PBE model.
+
+Next is the nucleation fit, which uses x_nuc and y_nuc in the same way with polyfit, then curve_fit to refine. Do you want that code too?
+
+Build boolean masks, for example mask = (S > 1) & (G > 0), and use S[mask] etc. for each fit. Growth and nucleation will need different masks, because J is probably ~0 at low S.
+
+why would i need to create a mask?
+
+A mask picks out the rows that are safe to use in a log-based fit, and leaves the rest out.
+
+Your fits work with logarithms (ln(S−1), ln G, ln J, 1/(ln S)²), and a log can't handle some of your values:
+
+S = 1.0: ln(S−1) = ln(0) = -∞, and 1/(ln S)² divides by zero.
+G = 0 (only at S = 1): ln(0) = -∞.
+J = 0 (8 rows at low S): ln(0) = -∞.
+
+A single -∞ or nan in the data makes np.polyfit return nan for everything, and curve_fit usually fails with an unhelpful error. The mask removes those rows first.
+
+python
+growth_mask = (supersaturation > 1) & (growth_rate > 0)
+S_g = supersaturation[growth_mask]   # keeps only rows where the mask is True
+
+(supersaturation > 1) & (growth_rate > 0) gives a True/False value for each row. It is True only where both conditions hold. Indexing with it keeps just those rows.
+
+There are two separate masks (growth_mask, nucleation_mask) because the bad rows differ. G is zero only at S = 1, but J is zero at all S ≤ 1.35. A shared mask would throw away good growth data at S = 1.05 to 1.35 just because J is zero there.
+
+You are not discarding useful information. A zero nucleation rate means "none measured at this S", and the log fit can't represent that. The zeros remain in the original arrays, so you can still plot them and use them for the discussion.
+
+---
+
+can you describe what this is doing?
+
+What the code does
+
+You want to find k₁ and k₂ in G = k₁(S−1)^k₂. Taking the natural log of both sides turns it into a straight line:
+
+ln G = ln k₁ + k₂ · ln(S−1)
+
+That is y = intercept + slope · x, with y = ln G and x = ln(S−1). So the slope is k₂ and the intercept is ln k₁, which means k₁ = e^intercept. The code does these steps:
+
+Convert the data to logs. This gives the x and y values for the line.
+Define the model as a function, so curve_fit knows which equation to fit.
+Fit a straight line with np.polyfit. This gives a first estimate of the slope and intercept.
+Refine with curve_fit. It starts from that estimate and adjusts k₁ and k₂ to minimise the squared differences between the model and the data. Here it ends up with the same answer as the line fit, because the problem is a straight line in log space. The reason to use it is that it also reports how uncertain each parameter is, and that same tool is needed later for the three-parameter model.
+Calculate R², a score for how well the fit matches the data. 1 is a perfect match, and 0 means no better than using the average.
+
+
+---
+
+
+sorry for asking so many questions, but what does the "*" do at the start of fitted_params_power?
+
+No need to apologise, ask as many as you like.
+
+The * unpacks a list into separate values. fitted_params_power holds both fitted numbers together as one array, [k1, k2]. The function ln_growth_power_law needs k1 and k2 as two separate inputs, not one array.
+
+So this line:
+
+python
+ln_growth_power_law(growth_fit_supersaturation, *fitted_params_power)
+
+is the same as writing out the two values by hand:
+
+python
+ln_growth_power_law(growth_fit_supersaturation, k1_value, k2_value)
+
+Without the star, Python would pass the whole array as a single input. It would then complain that k2 is missing.
+
+The star is just a shortcut. You could instead unpack the values into named variables first, which many people find easier to read:
+
+python
+k1_fitted, k2_fitted = fitted_params_power
+ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted)
+
+This is also handy later, since you'll need k1_fitted and k2_fitted as separate named values for the simulation.
+
+---
+
+
+im encountering this error when running the code: RuntimeWarning: divide by zero encountered in divide
+  inverse_lnS_sq = 1/np.log(nucleation_fit_supersaturation) ** 2
+[21.72857449  2.74591576] 0.8445032271662474
+
+here is my code so far:
+
+import pandas as pd
+import numpy as np
+import math
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+filename = "SoF-Coursework-26-27-KineticData.csv"
+from scipy.optimize import curve_fit 
+
+# getting all the variables in from the files
+##################################################
+kietic_data = pd.read_csv(filename)
+#getting the data from csv - Optimus kinetics
+supersaturation = kietic_data['Supersaturation [-]']
+growth_rate = kietic_data['Growth rate [μm s^{-1}]']
+nucleation_rate = kietic_data['Nucleation rate [s^{-1} kg^{-1}]']
+
+# initial conditions for simulation
+initial_conc = 8 # g kg-1
+initial_temp = 15 # deg c
+
+# seed parameters (normal dist)
+average_length = 100 # micro meters
+standard_devation_of_length = 10 # micro meters
+seed_mass = 1 #g
+
+#particle params
+crystal_density = 1.11e-12 #g micrometers -3
+shape_factor = math.pi/4 # - for cylinder
+
+# num parameters (spatial discretization)
+max_length = 500 # micro meters
+bin_length = 1 # micro meters
+simulation_time = 86400 # s
+##################################################
+# solubility eqaution (3)
+# c* =  a exp(bT)
+# where a:
+a_solubility = 3.37 # g/kg
+b_solubility = 0.0359 # degC^-1
+##################################################
+
+#need a mask to normalise the data so that log fits work
+# growth:
+growth_fit_supersaturation = []
+growth_fit_rate = []
+for i in range(len(supersaturation)):
+    if supersaturation[i] > 1 and growth_rate[i]>0:
+        growth_fit_supersaturation.append(supersaturation[i])
+        growth_fit_rate.append(growth_rate[i])
+
+#nucleation
+nucleation_fit_supersaturation = []
+nucleation_fit_rate = []
+for i in range(len(supersaturation)):
+    if supersaturation[i] >1 and nucleation_rate[i]>0:
+        nucleation_fit_supersaturation.append(supersaturation)
+        nucleation_fit_rate.append(nucleation_rate[i])
+
+#turn into numpy arrays:
+growth_fit_supersaturation = np.array(growth_fit_supersaturation)
+growth_fit_rate = np.array(growth_fit_rate)
+nucleation_fit_supersaturation = np.array(nucleation_fit_supersaturation)
+nucleation_fit_rate = np.array(nucleation_fit_rate)
+
+# logs for fitting the data
+ln_S_minus_1 = np.log(growth_fit_supersaturation -1)
+ln_growth_rate = np.log(growth_fit_rate)
+inverse_lnS_sq = 1/np.log(nucleation_fit_supersaturation) ** 2
+ln_nucleation_rate = np.log(nucleation_fit_rate)
+
+
+##################################################
+# function for the growth power
+# equations:
+# growth rate (1)
+# G = k_1(S-1)^k_2
+# turns into: ln(G) = ln(k_1) + k_2*ln(S-1)
+
+def ln_growth_power_law(supersaturation_values,k1,k2):
+    return np.log(k1)+k2*np.log(supersaturation_values - 1)
+
+# straight line fit starting guess for the fit
+line_slope, line_intercept = np.polyfit(ln_S_minus_1, ln_growth_rate, 1)
+
+fitted_params_power, covariance_power = curve_fit(
+    ln_growth_power_law,
+    growth_fit_supersaturation,
+    ln_growth_rate,
+    p0=[np.exp(line_intercept), line_slope],
+    bounds=(0, np.inf)
+)
+
+#R^2
+
+def r_sq(y_data, y_fitted):
+    return 1 - np.sum((y_data - y_fitted)**2)/np.sum((y_data - np.mean(y_data))**2)
+
+k1_fitted, k2_fitted = fitted_params_power
+print(fitted_params_power,
+      r_sq(ln_growth_rate,
+           ln_growth_power_law(growth_fit_supersaturation, k1_fitted, k2_fitted)))
+Locating the append bug in the nucleation loop.
+
+The warning comes from one typo in your nucleation loop. This line appends the whole supersaturation column instead of a single value:
+
+python
+nucleation_fit_supersaturation.append(supersaturation)
+
+It needs the [i], as in the growth loop:
+
+python
+nucleation_fit_supersaturation.append(supersaturation[i])
+
+Without the [i], each pass adds all 41 S values, including the S = 1.0 row, to your list. np.log(1.0) is 0, and 1/0 triggers the divide-by-zero warning. The mask was checking row i correctly, but then it stored the wrong thing.
+
+After the fix, add a quick check:
+
+python
+print(len(nucleation_fit_supersaturation), len(nucleation_fit_rate))
+
+You should see 33 33. If the two lengths differ, something is still appending the wrong thing.
+
+Your growth results are correct: [21.73 2.746] and an R² of 0.844 are the values I expected. This is the power law that fits poorly, so the next step is the three-parameter version.
+
+---
+
+
+could you also re-write this code in a similar way to what I requested before, that was very helpful!
+
+These continue straight after your existing code. They use your variable names and your r_sq function, so run them below the growth power-law fit. I tested them on your data.
+
+Improved growth model
+
+The power law was a poor fit, so we add one more parameter, k₃. The new equation is G = k₁(S−1)^k₂ · exp(−k₃/(S−1)). Taking ln gives ln G = ln k₁ + k₂·ln(S−1) − k₃/(S−1). When k₃ = 0 this is your original model.
+
+python
+# model: ln(G) = ln(k1) + k2*ln(S-1) - k3/(S-1)
+def ln_growth_extended(supersaturation_values, k1, k2, k3):
+    return (np.log(k1)
+            + k2 * np.log(supersaturation_values - 1)
+            - k3 / (supersaturation_values - 1))
+
+# start from the power-law result for k1, and guess 1.0 and 0.5 for k2 and k3
+fitted_params_ext, covariance_ext = curve_fit(
+    ln_growth_extended,
+    growth_fit_supersaturation,
+    ln_growth_rate,
+    p0=[k1_fitted, 1.0, 0.5],
+    bounds=(0, np.inf)
+)
+
+k1_ext, k2_ext, k3_ext = fitted_params_ext
+uncertainty_ext = np.sqrt(np.diag(covariance_ext))   # error on each parameter
+
+print(fitted_params_ext, uncertainty_ext,
+      r_sq(ln_growth_rate,
+           ln_growth_extended(growth_fit_supersaturation, k1_ext, k2_ext, k3_ext)))
+
+The printout shows the three fitted values, then their uncertainties, then R². You should see R² of about 0.99999, which is essentially a perfect fit. The starting guesses for k₂ and k₃ are only a rough place to begin the search. If you change them a lot, the fit may fail.
+
+Nucleation fit
+
+The equation is J = A·exp(−B/(ln S)²). Taking ln gives ln J = ln A − B·[1/(ln S)²], a straight line in inverse_lnS_sq. The slope is −B and the intercept is ln A.
+
+python
+# model: ln(J) = ln(A) - B / (ln S)^2
+def ln_nucleation_law(supersaturation_values, A, B):
+    return np.log(A) - B / np.log(supersaturation_values) ** 2
+
+# straight-line fit gives the starting guess
+nuc_line_slope, nuc_line_intercept = np.polyfit(inverse_lnS_sq, ln_nucleation_rate, 1)
+
+fitted_params_nuc, covariance_nuc = curve_fit(
+    ln_nucleation_law,
+    nucleation_fit_supersaturation,
+    ln_nucleation_rate,
+    p0=[np.exp(nuc_line_intercept), -nuc_line_slope],   # [A, B]
+    bounds=(0, np.inf)
+)
+
+A_fitted, B_fitted = fitted_params_nuc
+uncertainty_nuc = np.sqrt(np.diag(covariance_nuc))
+
+print(A_fitted, B_fitted, uncertainty_nuc,
+      r_sq(ln_nucleation_rate,
+           ln_nucleation_law(nucleation_fit_supersaturation, A_fitted, B_fitted)))
+
+Note the minus sign in p0: the line's slope is −B, so B is the negative of the slope. R² comes out essentially 1 here, and the uncertainty is tiny. That means the nucleation data follows this equation almost exactly, so you don't need to change the model.
+
+What to keep for later
+
+You now have these fitted values, which the PBE solver will use:
+
+Growth: k1_ext, k2_ext, k3_ext
+Nucleation: A_fitted, B_fitted
+
+Write their units and uncertainties in your notes. Would you like help with the plots of these fits next (data, fitted curves, and residuals), before moving on to the PBE model?
+
+---
+
+me:
+
+what if, instead, the model was something like this (instead image of the piecewise model):
+
+claude:
+
+sorry, correction to the image, instead of the straight line, use the exponential term model
+
+The idea is sound. It's called a piecewise (or spliced) model: one equation for low S, another for high S, and a switch point where the two curves meet so the result has no jump. For your data it adds complexity without a benefit, though.
+
+Why I'd skip it
+The extended model already covers both regions. G = k₁(S−1)^k₂·exp(−k₃/(S−1)) behaves like your low-S model near S = 1. At high S the exponential factor tends to 1, so it behaves like a power law there too. It fits the whole range to within about 0.5%, so there is no region left for a second equation to fix.
+The switch point isn't unique. I tested it by fitting the plain power law only to the high-S data and looking for where the two curves meet. They cross twice (around S ≈ 2.2 and S ≈ 2.8 for a fit from S ≥ 2). So "the point where the models agree" depends on which part of the data you fit the power law to, which makes it hard to defend.
+It adds a kink. At the switch the slope of G jumps, even if the value is continuous. ODE solvers can cope, but a kink can slow adaptive solvers down, and the smooth single equation avoids that.
+Extra parameters and fits. You need to fit two models, choose a cut-off range, and find the intersection. Each is another assumption to justify in a two-page note.
+
+The reference run starts at S ≈ 1.39 and S falls from there, so it mostly lives in the low-S region anyway.
+
+If you still want to try it
+
+The steps would be:
+
+Fit the extended model (done).
+Fit the plain power law only to the data above a chosen S, such as S ≥ 2.
+Find where the two curves are equal, either by scanning a fine S grid for a sign change in their difference or with scipy.optimize.brentq on that difference.
+Write growth(S) so it uses the extended model below the switch and the power law above it.
+A useful way to use the idea
+
+You can mention it in the note as an alternative you considered. Say that a power law fitted only at high S does well there, but a single smooth equation avoids needing a cut-off and a slope discontinuity. That shows the examiners you thought about the modelling choices, which the brief rewards.
+
+If you'd like to try the piecewise version for comparison, I can walk through the code for it.
+
+
+----
+
+
+can you quickly explain what this line means and what package is boing used?
+
+curve_fit returns a covariance matrix (covariance_ext). This line turns it into one uncertainty value per fitted parameter.
+
+The matrix: for 3 parameters (k₁, k₂, k₃) it is a 3×3 table. The diagonal holds the variance of each parameter, which measures how uncertain that value is.
+np.diag(...): pulls out the diagonal as a simple list of 3 numbers.
+np.sqrt(...): variance is a squared quantity, so the square root gives the standard deviation, which is in the same units as the parameter itself.
+
+The result, uncertainty_ext, is [error on k1, error on k2, error on k3]. You would report this as k₂ = 0.811 ± 0.001, for example. A small value means the data pins that parameter down tightly. A large one means the parameter is poorly determined.
+
+The off-diagonal entries of the matrix describe how the parameters trade off against each other. You can ignore them for this coursework.
+
+Package: this line uses NumPy (np), which you import at the top of your script with import numpy as np. The matrix itself comes from SciPy's curve_fit (from scipy.optimize).
+
+---
+
+
+thank you so much, so now, can you lay out the next steps of what i need to make? just say it in bullet points
+
+Listing the next steps for the plots.
+
+Finish the kinetics
+
+Plot the growth and nucleation data with the fitted curves on top (log y-axis), and the growth residuals, as your figure panels.
+Write growth(S) and nucleation(S) functions using k1_ext, k2_ext, k3_ext, A_fitted, B_fitted.
+Write solubility(T) from c* = a·exp(bT), and supersaturation(c, T) = c / c*.
+
+Set up the model
+
+Build the size grid (0 to 500 µm, 1 µm bins) and the cell centres.
+Build the seed distribution (normal, mean 100 µm, σ 10 µm), scaled so the seed mass is 1 g. Choose and state your basis, for example per kg of solvent.
+Write the mass balance: c(t) = c₀ − ρ·k_v·(μ₃(t) − μ₃(0)).
+Sanity check: at 15 °C only about 2.2 g/kg can crystallise, so the seed length should grow by about 1.5× with no nucleation.
+
+Build the PBE solver
+
+Use a semi-discrete method: discretise size, then integrate in time with solve_ivp, with a stiff or adaptive method.
+Use a finite-volume scheme with a flux limiter, so the seed peak isn't smeared out.
+Apply nucleation as a boundary condition at L = 0.
+Pack the state as [n_1 ... n_N, c], and set sensible tolerances for the very different scales of n and c.
+
+Verify it
+
+Check mass is conserved and n stays non-negative.
+Refine the bin size and tolerances to confirm the answer doesn't change.
+Run a growth-only case (nucleation off) and confirm the seed distribution just shifts without changing shape.
+
+Method of moments
+
+Write the moment ODEs: dμ₀/dt = J and dμⱼ/dt = j·G·μⱼ₋₁.
+Solve them with the same mass balance.
+Compute the same moments from your PBE results and compare mean size and concentration.
+
+Reference run results
+
+Plot concentration, supersaturation and the size distribution over time, and the solid-phase evolution.
+
+Parametric study
+
+Scan a grid of c₀ and temperature.
+Record the final mean size, the yield, and the time to reach a target size.
+Define productivity as crystal mass per unit time, and apply a constraint so S stays low enough to avoid heavy nucleation.
+Find the best operating window.
+
+Write-up
+
+Use one figure with up to four subplots, within the page and font limits.
+Cover methods, assumptions, results, limitations, and the contribution table.
+Commit to Git regularly and put the repo link on the first page.
+
+---
+
+
+so we developed a method of moments for the model with the 2 k values, as that is what we knew how to do. how hard would it be to implement the additional term with the birth and spread model?
+
+It's easy, and for the method of moments it is mostly a one-line change.
+
+The moment equations (dμ₀/dt = J, dμⱼ/dt = j·G·μⱼ₋₁) only need G to depend on supersaturation, not on crystal size. Your extra exponential term depends only on S, so the equations close exactly as before. You are just feeding them a different G(S).
+
+What to change
+The growth line. In the moment ODE function, replace the power-law line with a call to the extended growth function:
+python
+# before: G = k1_fitted * (S - 1) ** k2_fitted
+G = growth(S)    # the extended model, the same function the PBE solver uses
+Use the guarded growth() function from earlier, not the bare formula. In a moment solver S will drift to 1 near the end of the batch, and the guard is what stops nan appearing there.
+Everything else stays the same, including the initial moments from the seed distribution, the mass balance linking c to μ₃, and the way you calculate mean sizes.
+Things to watch
+Use the same kinetics in both models. The method of moments only validates your PBE solver if both use the same growth() and nucleation() functions. If the PBE uses the extended model and the moments still use the power law, any mismatch comes from the different kinetics and tells you nothing about the numerics.
+Expect different results from the old moments run. The power law overestimates growth at low S by a large factor (it was off by tens of percent over most of the range, and far more near S = 1.05). So the extended model should desupersaturate more slowly towards the end. Re-run your moments and update any plots or numbers you had.
+Check the solver scaling. μ₀ is around 10⁶ while higher moments are many orders of magnitude different, so set atol for each variable or scale the moments. The suppressed growth near S = 1 can also make the system stiffer, so a stiff method such as BDF or LSODA is a safe choice.
+
+If your moment code has G written inline in several places rather than in one function, the main job is to pull it into a single function first. Then the swap is trivial.
+
+okay, then how hard would it be to change the PBE for this system, im not going to provide any code, just want to know what would change
+
+It's about the same difficulty as the moments change: easy. In the semi-discrete PBE, growth only enters through G(S), which is the same for every crystal size. So you swap in the extended growth function and the structure stays the same.
+
+What stays the same
+The discretisation and flux limiter. G is size-independent, so every cell moves at the same speed, which changes over time only through the concentration.
+The mass balance, initial conditions and solve_ivp set-up.
+The overall method, so you still get a semi-discrete scheme, as the brief requires.
+What changes
+The growth function. Wherever the PBE calls G, it should call the new guarded growth(S), the same one the moments use.
+The nucleation boundary condition. This is the one place to check. If you apply nucleation as n(0) = J/G, then at S ≤ 1 you get 0/0 and a nan. With the extended model G drops very sharply near S = 1, so this matters more than it did with the power law. The fix is to apply nucleation as a flux into the first cell (the flux at the L = 0 face is G·n(0) = J). That way you never divide by G, and the problem disappears.
+The behaviour of the results. Growth is now suppressed near S = 1, so the late-stage desupersaturation is slower than with the power law. Check whether 24 h is long enough to approach equilibrium, and redo any plots that depend on it.
+What to redo
+Verification: mass conservation, grid refinement, and the growth-only test.
+The moments comparison, with the extended model in both so the two stay consistent.
+The parametric study. The best operating window depends on the kinetics, so the old power-law results no longer apply. Low-S operation is now much slower, which moves the best conditions towards higher S, until nucleation starts to cost you.
+
+----
+
+me:
+
+oh my god i accidentally merged the other way round on github, so i was working in my branch and committed main to my branch, reversing all my progress, how do i undo, is it possible?
+
+claude:
+
+Yes, you can undo it. Git keeps every earlier commit, so your work is still in the history. Don't make any new commits until you've fixed this, and don't delete the repo or the branch.
+
+Find the merge commit
+
+In GitHub Desktop, open the History tab. Near the top you'll see a commit called something like "Merge branch 'main' into Stan". The commit just below it is your last good one, with your progress intact.
+
+Case 1: you haven't pushed the merge yet
+
+If the merge commit is the latest one, go to the Changes tab. At the bottom left there's an Undo button next to the most recent commit. Click it. This removes the merge and restores your branch to how it was.
+
+Case 2: you already pushed it
+
+This is the safe fix, with no force-pushing. In VS Code, open the terminal (it's already in your repo folder) and run:
+
+Copy the merge commit's ID from GitHub Desktop (right-click it and choose "Copy SHA").
+Run git revert -m 1 PASTE_THE_SHA_HERE. This creates a new commit that undoes the merge, and -m 1 means "keep my branch's side".
+If the terminal opens a text editor for the commit message, save and close it. Then click Push origin in GitHub Desktop.
+
+You can also check the result before pushing by looking at your files. Your changes should be back.
+
+If something goes wrong
+
+Run git reflog. It lists every earlier state of your branch, including the one just before the merge, so nothing is lost even if you make a mistake along the way.
+
+To avoid a repeat
+
+In GitHub Desktop, "Merge into current branch" brings the branch you pick into the branch you're currently on. Check the Current Branch label at the top first. If you want your work to go into main, switch to main and then merge your branch into it, not the other way round.
+
+If you tell me whether you've pushed, and what the History tab shows, I can give you exact clicks for your case.
+
+
+--
+
+just to check my understanding:
+
+graph c used the 2nd order finite difference model
+
+graph d varied the concentration and temperature to get optimal conditions so that the number of nuclei do not reach 0.1% of the number of seeds, to prevent blocking filters etc. can i change that to be lower and how would that effect the simulation?
+
+Graph c
+
+Mostly right, with one correction. Panel (c) shows the crystal size distribution from your PBE solver at several yield levels. The solver is a flux-limited finite-volume scheme (van Leer limiter), not a plain second-order finite difference. It is second-order accurate where the distribution is smooth, and it drops to first order at steep features so it doesn't produce wiggles. The first cell next to L = 0 is first-order upwind. In time, solve_ivp with LSODA steps adaptively. The whole thing is a semi-discrete (method of lines) approach.
+
+Graph d and the nuclei limit
+
+Your understanding is right. Yes, you can lower it. Change this line:
+
+python
+max_nuclei_fraction = 0.001
+
+The threshold doesn't change the simulations, only which results count as acceptable. The productivity and nuclei values for each condition stay the same. Only the crosses and the choice of optimum change. I re-ran the study at different thresholds:
+
+Nuclei limit	Optimum T	c₀	S₀	Productivity
+1%	20 °C	20	2.89	12.7 g/h
+0.1% (current)	23 °C	20	2.60	11.9 g/h
+0.01%	26 °C	20	2.33	11.0 g/h
+0.001%	28 °C	20	2.17	10.3 g/h
+0.0001%	29 °C	20	2.10	9.9 g/h
+
+A stricter limit pushes the optimum to higher temperatures, which means a lower starting supersaturation and slower growth, so productivity drops. Each 10× tightening costs roughly 7 to 8% of productivity, which is a useful trade-off to discuss in the note. At very strict limits (around 10⁻⁸%) the optimum hits the 30 °C edge of your temperature scan.
+
+One small fix is needed if you go below 0.1%. The legend and print text use {f:.1%}, which would show 0.01% as "0.0%". Change it to {f:.3%} in both places.
+
+
+---
+
+
+can u summarise all the important factors that i need to include in the report about the coding, like what model was used, the assumptions and the equations used? this can be brief, just need a backbone from where i can write this up
+
+Here is a backbone organised like the mark scheme. All numbers come from your latest script.
+
+Introduction
+Process simulation lets you design and optimise the crystalliser (sizes, yield, productivity) without trial-and-error experiments.
+The overview: fit the kinetics, build a population balance model (PBE), validate it with the method of moments (MoM), then find the best operating window.
+Methodology
+
+Kinetic parameter estimation
+
+Linearise each rate law with logs, get starting values with np.polyfit, then refine with curve_fit in log space. Rows with S = 1 or a zero rate are excluded because the log is undefined.
+Growth, 2 k power law: G = k₁(S−1)^k₂, so k₁ = 21.7 µm/s and k₂ = 2.75, but R² = 0.84 (poor).
+Growth, 3 k model: G = k₁(S−1)^k₂·exp(−k₃/(S−1)), so k₁ = 46.7 µm/s, k₂ = 0.811, k₃ = 0.573, with R² ≈ 0.999999 (uncertainties about 0.02, 0.0008 and 0.0002).
+The exponential term suppresses growth near S = 1, like the birth-and-spread (2D surface nucleation) mechanism. Cite Khaddour et al. (2010) and Ohara and Reid (1973).
+Nucleation: J = A·exp(−B/(ln S)²), with A = 1.4×10⁸ #/(s·kg) and B = 10.0, with R² ≈ 1.
+
+Model equations
+
+PBE:          ∂n/∂t + G(S) ∂n/∂L = 0,   nucleation flux at L = 0 equals J(S)
+Mass balance: dc/dt = −ρ·k_v·dμ₃/dt,   μ₃ = ∫ L³ n dL
+Solubility:   c* = a·exp(bT),   S = c/c*
+Moments:      dμ₀/dt = J,   dμⱼ/dt = j·G·μⱼ₋₁   (j = 1 to 4)
+
+Numerics
+
+Semi-discrete (method of lines): 500 bins (ΔL = 1 µm, L_max = 500 µm), finite volume with a van Leer flux limiter (first-order upwind in the first cell), then solve_ivp with LSODA.
+Moments are solved with the same mass balance and the same 3 k kinetics. They are exact here, so they check the numerics.
+
+Operating conditions: Table 1 reference of c₀ = 8 g/kg, T = 15 °C, seeds normally distributed (mean 100 µm, σ = 10 µm, 1 g), and 24 h.
+
+Assumptions to state and justify
+
+Growth is size-independent, with no growth-rate dispersion.
+Nuclei are born at L ≈ 0.
+The primary nucleation kinetics measured in the data apply to the seeded process, so there is no secondary nucleation.
+There is no agglomeration, breakage or dissolution.
+The vessel is well mixed, with the same supersaturation everywhere.
+The temperature is held constant at the target value (the solution is assumed to reach it instantly).
+The kinetics are assumed temperature-independent (the data are at one T), and T enters only through solubility.
+The basis is 1 kg of solvent, and the crystals are cylinders of fixed shape (k_v = π/4) and constant density.
+The solution is ideal (c* = a·exp(bT), S = c/c*).
+The dissolution temperature is assumed to be about 50 °C, which caps c₀ at 20 g/kg.
+Results
+
+Kinetics
+
+The 3 k model fits to R² ≈ 1, and the power law has R² = 0.84. The power law misses the growth suppression at low S.
+Nucleation switches on sharply (J = 1 at S = 2.08).
+
+Reference run
+
+S₀ = 1.39, G = 4.9 µm/s, and J ≈ 10⁻³³ (effectively no nucleation).
+Yield is 50% at 15 s and 80% at 380 s, but only 89% at 24 h.
+L₁₀ goes from 100 to 145 µm, and the standard deviation stays at about 10 µm (the distribution stays narrow).
+Growth stalls near S = 1, so c does not reach c* (6.01 against 5.77 g/kg).
+The 2 k model overpredicts the final yield (99.4%) because it has no growth barrier.
+
+Effect of T and c₀
+
+Productivity rises almost linearly with c₀ and rises as T falls, because S₀ is higher.
+Nucleation limits both. Lower T and higher c₀ produce more nuclei.
+
+Optimum
+
+The constraint is nuclei below 0.1% of the seeds (to avoid fines and filter blocking).
+The optimum is T = 23 °C and c₀ = 20 g/kg (S₀ = 2.6), giving 11.9 g/h, 96.7% yield in 1 h, L₄₃ = 238 µm, and 0.09% nuclei.
+Tightening the limit tenfold costs roughly 7 to 8% in productivity.
+
+MoM comparison
+
+PBE and MoM agree to about 10⁻⁵ at the reference conditions and about 4×10⁻⁵ at c₀ = 16 g/kg, where nucleation is active.
+The mass balance error is about 10⁻¹⁴ g.
+Limitations and improvements
+Limitations:
+No secondary nucleation and no spiral growth at low S, so growth stalls and yield is limited.
+The kinetics are measured at one temperature only.
+There is no agglomeration, breakage or growth-rate dispersion.
+The model is isothermal rather than a true cooling profile.
+The 0.1% nuclei limit is arbitrary.
+The optimum sits at the c₀ upper bound.
+There is no experimental validation.
+Improvements:
+Optimise a temperature profile instead of a fixed temperature.
+Add secondary nucleation and spiral growth.
+Make the kinetics temperature-dependent.
+Add a second size dimension.
+Quantify parameter uncertainty and make the optimisation robust to it.
+
+For the single figure, your panels map to (a) kinetics, (b) reference dynamics with MoM and 2 k vs 3 k, (c) size distribution, and (d) the parametric study.
+
+---
+
+FINAL CHAT:
+
+____
+
+
+how do i turn this into two lines?
+
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2em}}c@{\hspace{2em}}c@{}}
+$\displaystyle \frac{\partial n}{\partial t}+\frac{\partial (G n)}{\partial L} = 0$, with $Gn(0,t) =J$ \\ \quad (\refstepcounter{equation}\theequation\label{eq:PBE}) &&
+$\displaystyle \frac{\partial c}{\partial t}=-\rho_ck_v \frac{d \mu _3}{dt}$ \quad $\mu j = \int_{0}^{L_{max}}{L^jn} \space dL$(\refstepcounter{equation}\theequation\label{eq:LPMB})
+\end{tabular}
+\end{center}
+
+Use an align environment. It puts each equation on its own line and numbers them automatically. The numbering continues from (3), because your \refstepcounter{equation} calls use the same counter.
+
+latex
+\begin{align}
+\frac{\partial n}{\partial t} + \frac{\partial (G n)}{\partial L} &= 0, \qquad G\,n(0,t) = J \label{eq:PBE}\\
+\frac{\mathrm{d}c}{\mathrm{d}t} &= -\rho_c k_v \frac{\mathrm{d}\mu_3}{\mathrm{d}t}, \qquad \mu_j = \int_0^{L_{\max}} L^j n \,\mathrm{d}L \label{eq:LPMB}
+\end{align}
+
+I also fixed a few things in your version:
+
+Line break: the \\ inside the first cell broke the line in the wrong place, and the && added an empty column.
+Concentration derivative: c depends only on time, so it is now dc/dt instead of ∂c/∂t.
+Subscript: \mu j is now \mu_j.
+Spacing: \space doesn't work in math mode, so I replaced it with \, before dL.
+
+The & before each = lines the two equations up on their equals signs. If you'd rather centre each line on its own, use gather and remove the &s.
+
+---
+
+
+actually, can you make them one line again and make them on the same vertical level, i think there is enough space on that one page
+
+Here are the two equations side by side on one line, in the same tabular style as Eqs. (1) to (3):
+
+latex
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2em}}c@{}}
+$\displaystyle \frac{\partial n}{\partial t}+\frac{\partial (G n)}{\partial L} = 0, \quad G\,n(0,t) = J$ \quad (\refstepcounter{equation}\theequation\label{eq:PBE}) &
+$\displaystyle \frac{\mathrm{d}c}{\mathrm{d}t} = -\rho_c k_v \frac{\mathrm{d}\mu_3}{\mathrm{d}t}, \quad \mu_j = \int_{0}^{L_{\max}} L^j n \,\mathrm{d}L$ \quad (\refstepcounter{equation}\theequation\label{eq:LPMB})
+\end{tabular}
+\end{center}
+
+The two equations didn't line up before because of the \\ inside the first cell and the extra &. Removing both puts the two equations and their numbers on the same baseline. This version also includes the earlier fixes (dc/dt, \mu_j, and the spacing before dL).
+
+If the line runs too wide, reduce \hspace{2em} to 1em, or replace the \quad before each number with \;.
+
+----
+how do i remove the spacing between the figure label and subsection 3.3?
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=5in, height=4in]{fig_report.png}
+\caption{\textit{(a) Fits of Eqs.(1-3) to the growth and nucleation data. (b) Concentration and mean size $L10$ against time from the PBE with Eq.(1) (dotted) and Eq.(2) (solid); MoM results are shown as markers. (c) CSD from $t=0s-24h$. (d) Productivity against $c0$ for each temperature; crosses mark nuclei above $0.1\%$ of seeds, with the optimum line in red ($23 ^\circ C$).
+}}
+\label{fig:results}
+\end{figure}
+\subsection{Effect of temperature and initial concentration}
+
+The gap comes from the space LaTeX adds above and below every [H] figure, which is set by \intextsep (about 12 pt by default). You can shrink it in one of two ways.
+
+For every [H] figure: add this to the preamble in main.tex, after \usepackage{float}:
+
+latex
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+
+For just this figure: add a negative space straight after it:
+
+latex
+\end{figure}
+\vspace{-8pt}
+\subsection{Effect of temperature and initial concentration}
+
+Adjust -8pt until it looks right.
+
+Your caption also has some math-mode formatting to fix:
+
+$L10$ and $c0$ should be $L_{10}$ and $c_0$.
+$t=0s-24h$ sets the units in italics as if they were variables. Use $t = 0$ to 24 h instead.
+($23 ^\circ C$) should be (23\,$^\circ$C).
+
+---
+
+can you fact check this sentence: 
+
+The heat of crystallisation of Optimus should be found; this data can help create a cooling crystallisation process, instead of an isothermal one.
+
+Checking the claim against cooling crystallisation design principles.
+
+The sentence isn't quite right, because heat of crystallisation is not what you need to design a cooling profile.
+
+A cooling crystallisation is designed mainly from:
+
+The solubility curve, which you already have as c* = a exp(bT).
+Growth and nucleation kinetics measured at several temperatures, so that G and J can follow T as the batch cools. Your fitted parameters currently ignore temperature.
+
+The heat of crystallisation matters for something else: an energy balance. It tells you how much heat the jacket has to remove, and whether the batch really stays isothermal (or follows the set cooling profile). For most organic compounds this effect is small, which is why neglecting it is a reasonable assumption.
+
+A more accurate version:
+
+Measuring the heat of crystallisation of Optimus would allow an energy balance to be added, confirming the isothermal assumption and the cooling duty required. Combined with temperature-dependent kinetics, this would allow a cooling crystallisation process to be designed in place of the isothermal one.
+
+
+--
+
+what are the advantages of a cooling crystallisation process over an isothermal one
+
+Compared with your isothermal process, a cooling process mainly gives you control over supersaturation through the batch.
+
+Lower initial supersaturation: your current setup is effectively crash cooling, so S is highest at t = 0 and that is when nucleation happens. A cooling profile starts warm with a low S0 and cools gradually, which keeps S inside the metastable zone, below the nucleation onset of about S = 2.08.
+Higher yield: the final concentration is set by c* at the end temperature, so finishing cold gives a higher yield without starting at a high S.
+It removes the trade-off in your results: in Fig. 1d, low T improves productivity but causes nucleation. With a cooling profile you get a low starting S (nucleation-safe) and a low final c* (high yield) in the same batch, so the 23 °C optimum would no longer be a compromise.
+Better product quality: with fewer nuclei and growth mostly on the seeds, crystals come out larger and more uniform, with a narrower CSD and fewer fines. That makes filtration, washing and drying easier downstream.
+
+The cost is that you need temperature-dependent kinetics, a designed cooling profile (often slow at first, then faster), and jacket control. It usually also means a longer batch than an isothermal process at high S.
+
+---
+
+how do i centre the things inside a latex table?
+
+How you do it depends on the column type.
+
+c columns are already centred horizontally:
+
+latex
+\begin{tabular}{|c|c|c|}
+
+Fixed-width p{} columns are left-aligned. Your title page table uses these. To centre them, load the array package and add \centering\arraybackslash to each column:
+
+latex
+\usepackage{array}   % in the preamble
+
+\begin{tabular}{|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{2.0cm}|>{\centering\arraybackslash}p{6cm}|}
+
+You can define a shortcut to keep it tidy:
+
+latex
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}   % preamble
+
+\begin{tabular}{|C{3.0cm}|C{2.0cm}|C{6cm}|}
+
+To centre vertically as well, which helps when \arraystretch makes the rows taller, use m{} in place of p{}:
+
+latex
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+
+Your title page table defines four columns but only uses three. Removing the fourth p{5.0cm} stops an empty column from appearing on the right.
+
+--
+
+should L43 be written as L_{4,3}
+
+Naming the volume-weighted mean size formula.
+
+L43 is the volume-weighted mean crystal size, also called the De Brouckère mean:
+
+L43 = µ4 / µ3
+
+Each crystal is weighted by its volume (proportional to L³), so large crystals count for more. That makes it the mean that best reflects where the crystal mass sits. L10 = µ1 / µ0 is the plain number-weighted mean, where every crystal counts equally. In your results they're almost equal (237 vs 238 µm) because the distribution is narrow.
+
+Notation: either form is correct. The comma version is clearer, because it shows the subscript is two indices ("4 over 3") rather than the number forty-three.
+
+If you use $L_{4,3}$, also write $L_{1,0}$ so the two match.
+If you keep $L_{43}$ and $L_{10}$, define them once, e.g. "the number-weighted mean $L_{10} = \mu_1/\mu_0$ and the volume-weighted mean $L_{43} = \mu_4/\mu_3$".
+
+Whichever you choose, use it everywhere, including the figure labels. The figure currently says "L10" and the caption says $L_{10}$.
